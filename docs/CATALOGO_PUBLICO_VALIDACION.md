@@ -52,3 +52,26 @@ El precio público corresponde a menudeo con margen e IVA iniciales; no expone e
 - No se publicaron modelos de prueba ni se completaron datos comerciales automáticamente.
 - Se desplegaron Hosting y las reglas en `crva-dcb50`. `/catalogo` respondió HTTP 200 y tanto HTML como recursos iniciales coincidieron con `dist/`.
 - En producción, las solicitudes sin credenciales devolvieron 403 al leer `models`, `materials`, `quotes`, `settings`, consultar ocultos o listar `publicCatalog` sin filtro. La consulta de visibles devolvió 200 con cero productos. `_config` todavía no existe (404); se creará al guardar Parámetros o publicar desde Modelos.
+
+## Rediseño editorial del catálogo público
+
+Esta entrega cambia únicamente la presentación de `/catalogo`. `PublicCatalogPage.tsx` incorpora portada, índice de controles, fichas numeradas, bloques de ocho productos con folios discretos y contraportada. `publicCatalog.css` aporta el papel con margen y sombra tenue, Georgia editorial, reglas finas, fotografías de proporción 4:5 sin recorte del producto y una cabecera pequeña que permanece al desplazarse. Se conservan los tokens cálidos de ambos temas.
+
+Los únicos archivos funcionales modificados son `src/pages/PublicCatalogPage.tsx` y `src/publicCatalog.css`. Se amplían las pruebas en `src/pages/PublicCatalogPage.test.tsx` y se actualiza este informe. No se modifican reglas, contratos, lectores, publicadores, fórmulas, repositorios, datos, configuración de Hosting ni páginas internas. Se compararon las declaraciones de los cinco selectores de controles internos que comparten el archivo CSS: permanecen idénticas. Todos los selectores nuevos quedan limitados a clases públicas.
+
+`publicCatalog` no contiene un campo de código interno. La ficha muestra **Ref. + modelId** tal como llega en el documento público; no consulta `models` ni deduce códigos a partir del nombre. La numeración 01, 02… es editorial y sigue el orden mostrado tras buscar u ordenar. La fecha usa exclusivamente `_config.updatedAt`, en mes y año, sin inventar temporada. El teléfono y la fecha se omiten cuando no existen; las descripciones vacías siguen vacías.
+
+| Criterio | Verificación |
+| --- | --- |
+| Portada, índice, fichas y contraportada | Pruebas de renderizado verifican las secciones accesibles, fecha real, referencia pública y numeración que cambia con el orden y la búsqueda. Los bloques de ocho se calculan después de filtrar y ordenar, sin paginación de red. |
+| Datos exactos y privacidad | La prueba conserva byte a byte el payload recibido y sólo realiza la carga inicial. Las pruebas existentes del lector aislado y la auditoría de compilación siguen pasando. No se añaden consultas ni escrituras. |
+| Búsqueda, orden y estados | Se conservan las pruebas de búsqueda por nombre, orden de precios, visibilidad, carga, vacío y error con reintento. |
+| Tema y WhatsApp | La prueba cambia a modo oscuro, comprueba que los enlaces permanecen iguales y verifica el contacto en portada/contraportada. Sin configuración no se generan teléfono, fecha ni enlaces. Se reutiliza `publicOrderUrl` sin cambios. |
+| Accesibilidad y contraste | Nombre alternativo de fotos, regiones etiquetadas, etiquetas persistentes, salto al contenido, foco visible y controles de al menos 44 px. Se reutilizan los pares de tokens de texto/superficie que pasan las pruebas AA de ambos temas. |
+| Móvil y escritorio | CSS: una columna por debajo de 420 px, dos hasta 899 px, tres hasta 1199 px y cuatro desde 1200 px. Las fotos ocupan un contenedor independiente; referencias y textos largos pueden envolver sin alturas fijas ni recorte del cuerpo. Falta verificación geométrica en navegador. |
+| Impresión | Estilos públicos de impresión fuerzan papel blanco y texto oscuro, dos columnas, fotografías de 48 mm y `break-inside: avoid` en fichas. Ocultan buscador, selector de tema, cabecera fija, botones, enlaces de pedido y crédito. Se mantienen teléfono, fecha y precios como texto. La vista previa impresa no pudo revisarse. |
+| Pruebas y compilación | `npm test`: **101 aprobadas**, cuatro del emulador omitidas (no cambian reglas). `npm run build`: aprobado, incluidos TypeScript, manual, demostración y aislamiento público. |
+
+El control del navegador volvió a fallar al iniciar con `trusted Node process exited unexpectedly; kernel reset`. Por ello las pruebas de estructura e interacción no se presentan como una revisión visual real ni como certificación de paginado físico. La numeración por bloque es editorial; el número de hojas físicas depende del papel, contenido y ajustes de impresión.
+
+Se publicó únicamente Hosting. Se compararon los documentos públicos visibles y `_config` antes y después: permanecieron idénticos. `/catalogo`, `/modelos` y `/` respondieron HTTP 200 con el HTML de `dist/` y `Cache-Control: no-cache`; los recursos iniciales JS/CSS coincidieron byte a byte y conservaron la caché larga con `immutable`. La evidencia está en `.firebase/catalog-editorial-verification.json`, excluida de Git.

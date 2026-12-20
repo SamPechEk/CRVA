@@ -6,6 +6,7 @@ import {
   fireEvent,
   cleanup,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "../theme/ThemeProvider";
@@ -32,21 +33,19 @@ const photo =
 const now = new Date().toISOString();
 function payload(): PublicCatalogData {
   return {
-    items: s.models
-      .slice(0, 2)
-      .map((model, index) =>
-        projectPublicModel(
-          {
-            ...model,
-            imageUrl: photo,
-            publicCatalogVisible: true,
-            publicSortOrder: 1 - index,
-          },
-          s.materials,
-          s.settings!,
-          now,
-        ),
+    items: s.models.slice(0, 2).map((model, index) =>
+      projectPublicModel(
+        {
+          ...model,
+          imageUrl: photo,
+          publicCatalogVisible: true,
+          publicSortOrder: 1 - index,
+        },
+        s.materials,
+        s.settings!,
+        now,
       ),
+    ),
     config: projectPublicConfig(s.settings!, now),
   };
 }
@@ -128,4 +127,89 @@ it("presenta carga, error con reintento y catálogo vacío", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
   await screen.findByText("Pronto habrá velas disponibles");
   expect(load).toHaveBeenCalledTimes(3);
+});
+
+it("compone portada y contraportada con datos públicos, fecha real y referencias numeradas según el orden", async () => {
+  const data = payload();
+  const original = JSON.stringify(data);
+  load.mockResolvedValue(data);
+  const { container } = mount();
+  await screen.findByRole("heading", { name: s.models[0].name });
+  const business = data.config!.businessName || "Velas artesanales";
+  const cover = screen.getByRole("region", { name: business });
+  const back = screen.getByRole("region", { name: "Contraportada" });
+  const edition = new Intl.DateTimeFormat("es-MX", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(data.config!.updatedAt));
+  expect(within(cover).getByRole("heading", { level: 1 }).textContent).toBe(
+    business,
+  );
+  expect(
+    within(cover)
+      .getByText(`Actualizado · ${edition}`)
+      .getAttribute("datetime"),
+  ).toBe(data.config!.updatedAt);
+  expect(within(back).getByText(business)).toBeDefined();
+  expect(within(back).getByText(`Actualizado · ${edition}`)).toBeDefined();
+  expect(
+    screen.getByRole("region", { name: "Índice del catálogo" }),
+  ).toBeDefined();
+  expect(
+    screen.getByRole("link", { name: "Ir a las velas" }).getAttribute("href"),
+  ).toBe("#catalogo-fichas");
+  const first = () =>
+    within(container.querySelector("article.model-card") as HTMLElement);
+  expect(first().getByLabelText("Ficha 01")).toBeDefined();
+  expect(first().getByText(`Ref. ${data.items[1].modelId}`)).toBeDefined();
+  fireEvent.change(screen.getByLabelText("Ordenar"), {
+    target: { value: "price-down" },
+  });
+  expect(first().getByRole("heading").textContent).toBe(data.items[0].name);
+  expect(first().getByLabelText("Ficha 01")).toBeDefined();
+  expect(first().getByText(`Ref. ${data.items[0].modelId}`)).toBeDefined();
+  fireEvent.change(screen.getByLabelText("Buscar por nombre"), {
+    target: { value: "chica" },
+  });
+  expect(first().getByRole("heading").textContent).toBe(data.items[1].name);
+  expect(first().getByLabelText("Ficha 01")).toBeDefined();
+  expect(JSON.stringify(data)).toBe(original);
+  expect(load).toHaveBeenCalledTimes(1);
+});
+
+it("conserva el tema, el contacto válido y los enlaces de pedido; no inventa fechas ni teléfonos", async () => {
+  const data = payload();
+  data.config!.whatsappPedidos = "525500000000";
+  load.mockResolvedValue(data);
+  const first = mount();
+  await screen.findByRole("heading", { name: s.models[0].name });
+  expect(
+    screen.getAllByText(
+      `WhatsApp de pedidos · +${data.config!.whatsappPedidos}`,
+    ),
+  ).toHaveLength(2);
+  const links = screen.getAllByRole("link", { name: "Pedir por WhatsApp" });
+  expect(links).toHaveLength(data.items.length);
+  const url = new URL(links[0].getAttribute("href")!);
+  expect(url.pathname).toBe(`/${data.config!.whatsappPedidos}`);
+  expect(url.searchParams.get("text")).toContain(data.items[1].name);
+  fireEvent.click(screen.getByRole("button", { name: "Modo oscuro" }));
+  expect(document.documentElement.classList.contains("dark")).toBe(true);
+  expect(screen.getByRole("button", { name: "Modo claro" })).toBeDefined();
+  expect(
+    screen
+      .getAllByRole("link", { name: "Pedir por WhatsApp" })[0]
+      .getAttribute("href"),
+  ).toBe(links[0].getAttribute("href"));
+  first.unmount();
+  load.mockResolvedValue({ items: data.items, config: null });
+  const second = mount();
+  await screen.findByRole("heading", { name: s.models[0].name });
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "Velas artesanales",
+  );
+  expect(second.container.querySelector("time")).toBeNull();
+  expect(screen.queryByText(/WhatsApp de pedidos/)).toBeNull();
+  expect(screen.queryByRole("link", { name: "Pedir por WhatsApp" })).toBeNull();
 });
