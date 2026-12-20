@@ -7,6 +7,7 @@ import { settingsSchema, backupSchema } from "../domain/validations";
 import { D, pct } from "../domain/formulas";
 import type { Backup } from "../domain/types";
 import { services } from "../services/container";
+import { orderWhatsappSchema } from "../domain/publicCatalog";
 import {
   Field,
   NumberInput,
@@ -24,6 +25,9 @@ export default function ParametrosPage() {
     [restore, setRestore] = useState<Backup | null>(null),
     [confirmation, setConfirmation] = useState(""),
     a = useAction();
+  const whatsappValid = orderWhatsappSchema.safeParse(
+    s.whatsappPedidos ?? "",
+  ).success;
   return (
     <div className="page">
       <div className="page-heading">
@@ -33,13 +37,17 @@ export default function ParametrosPage() {
           <p>Define tu identidad y mantén una copia de tu trabajo.</p>
         </div>
         <button
-          disabled={a.busy}
+          disabled={a.busy || !whatsappValid}
           onClick={() =>
             a.run(async () => {
               await services.repos!.settings.save(settingsSchema.parse(s));
               w.setMargin(s.defaultMarginPct);
               w.setIva(s.defaultIvaPct);
               await refresh();
+              await cache.invalidateQueries({
+                queryKey: ["public-catalog-status"],
+              });
+              await cache.invalidateQueries({ queryKey: ["public-catalog"] });
             })
           }
         >
@@ -56,6 +64,29 @@ export default function ParametrosPage() {
               onChange={(e) => setS({ ...s, businessName: e.target.value })}
             />
           </Field>
+          <Field
+            label="WhatsApp de pedidos (opcional)"
+            hint="Incluye el código de país, de 8 a 15 dígitos. Vacío oculta Pedir por WhatsApp en el catálogo público."
+          >
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              aria-label="WhatsApp de pedidos (opcional)"
+              aria-invalid={!whatsappValid}
+              value={s.whatsappPedidos ?? ""}
+              onChange={(event) =>
+                setS({ ...s, whatsappPedidos: event.target.value })
+              }
+            />
+          </Field>
+          {!whatsappValid && (
+            <Alert error>
+              WhatsApp debe contener sólo dígitos y código de país, de 8 a 15
+              dígitos. Corrígelo o deja el campo vacío para ocultar el botón de
+              pedido.
+            </Alert>
+          )}
           <ImageUploader
             value={s.businessLogoUrl}
             onChange={(businessLogoUrl, businessLogoPublicId) =>

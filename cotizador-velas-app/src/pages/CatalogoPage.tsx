@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Plus, Copy } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Copy, RefreshCw, ExternalLink } from "lucide-react";
 import { CandleMedia } from "../components/common/CandleMedia";
 import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
 import {
@@ -12,6 +13,7 @@ import {
   controlled,
 } from "../domain/formulas";
 import { modelSchema } from "../domain/validations";
+import { publicPublicationIssues } from "../domain/publicCatalogProjection";
 import type { CandleModel, Material, Settings } from "../domain/types";
 import { services } from "../services/container";
 import {
@@ -24,10 +26,18 @@ import {
   useAction,
 } from "../components/common/UI";
 export default function CatalogoPage() {
+  const cache = useQueryClient();
+  const publication = useQuery({
+    queryKey: ["public-catalog-status"],
+    queryFn: () => services.repos!.publicCatalog.status(),
+    enabled: !!services.repos?.publicCatalog,
+    staleTime: 300000,
+  });
   const { data } = useCatalogData(),
     refresh = useRefresh(),
     a = useAction();
   const [edit, setEdit] = useState<CandleModel | null>(null);
+  const [skipped, setSkipped] = useState<string[]>([]);
   const models = data!.models.filter((m) => m.isActive),
     s = data!.settings!;
   function create() {
@@ -50,6 +60,9 @@ export default function CatalogoPage() {
       imagePublicId: null,
       isActive: true,
       isReferenceTemplate: false,
+      publicCatalogVisible: false,
+      publicDescription: "",
+      publicSortOrder: 0,
     });
   }
   return (
@@ -66,8 +79,72 @@ export default function CatalogoPage() {
         </button>
       </div>
       {a.feedback}
+      <section
+        className="panel public-catalog-toolbar"
+        aria-label="Publicación del catálogo"
+      >
+        <div className="section-heading">
+          <div>
+            <h2>Catálogo público</h2>
+            <p>
+              Última actualización:{" "}
+              {publication.data?.updatedAt
+                ? new Date(publication.data.updatedAt).toLocaleString("es-MX")
+                : "Sin publicación registrada"}
+            </p>
+          </div>
+          <a
+            className="button secondary"
+            href="/catalogo"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ExternalLink size={16} />
+            Ver catálogo público
+          </a>
+        </div>
+        <p>
+          Si cambias insumos, lotes, margen o IVA inicial, actualiza los precios
+          públicos. Sólo se publican los modelos que marques como visibles.
+        </p>
+        {publication.error && <Alert error>{publication.error.message}</Alert>}
+        <button
+          className="secondary"
+          disabled={a.busy}
+          onClick={() =>
+            a.run(async () => {
+              const result = await services.repos!.publicCatalog.publishAll();
+              setSkipped(result.skipped ?? []);
+              await cache.invalidateQueries({
+                queryKey: ["public-catalog-status"],
+              });
+              await cache.invalidateQueries({ queryKey: ["public-catalog"] });
+              return result;
+            }, "Catálogo público actualizado")
+          }
+        >
+          <RefreshCw size={17} />
+          Actualizar catálogo público
+        </button>
+        {skipped.length > 0 && (
+          <Alert error>
+            Se retiraron o no se publicaron estos modelos hasta completar sus
+            datos:
+            <ul>
+              {skipped.map((message) => (
+                <li key={message}>{message}</li>
+              ))}
+            </ul>
+          </Alert>
+        )}
+      </section>
       <div className="model-cards">
         {models.map((m) => {
+          const publicationIssues = publicPublicationIssues(
+            m,
+            data!.materials,
+            s,
+          );
           const c = calculateModel(
             m,
             data!.materials,
@@ -76,7 +153,13 @@ export default function CatalogoPage() {
           );
           return (
             <article key={m.id} className="model-card">
-              <CandleMedia src={m.imageUrl ? services.media.getOptimizedUrl(m.imageUrl) : null} name={m.name} code={m.code}/>
+              <CandleMedia
+                src={
+                  m.imageUrl ? services.media.getOptimizedUrl(m.imageUrl) : null
+                }
+                name={m.name}
+                code={m.code}
+              />
               <div className="model-card-body">
                 {m.isReferenceTemplate && (
                   <span className="badge reference">Referencia editable</span>
@@ -109,6 +192,7 @@ export default function CatalogoPage() {
                         code: "",
                         name: m.name + " (copia)",
                         salesMixPct: "0",
+                        publicCatalogVisible: false,
                         recipeItems: m.recipeItems.map((r) => ({
                           ...r,
                           modelId: id,
@@ -132,11 +216,63 @@ export default function CatalogoPage() {
                         void a.run(async () => {
                           await services.repos!.models.deactivate(m.id);
                           await refresh();
+                          await cache.invalidateQueries({
+                            queryKey: ["public-catalog-status"],
+                          });
+                          await cache.invalidateQueries({
+                            queryKey: ["public-catalog"],
+                          });
                         });
                     }}
                   >
                     Desactivar
                   </button>
+                </div>
+                <div className="public-publication">
+                  <label className="checkbox">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      aria-label={"Visible en catálogo público · " + m.name}
+                      checked={!!m.publicCatalogVisible}
+                      disabled={
+                        a.busy ||
+                        (!m.publicCatalogVisible &&
+                          publicationIssues.length > 0)
+                      }
+                      onChange={(event) => {
+                        const publicCatalogVisible = event.target.checked;
+                        void a.run(
+                          async () => {
+                            await services.repos!.models.save({
+                              ...m,
+                              publicCatalogVisible,
+                            });
+                            await refresh();
+                            await cache.invalidateQueries({
+                              queryKey: ["public-catalog-status"],
+                            });
+                            await cache.invalidateQueries({
+                              queryKey: ["public-catalog"],
+                            });
+                          },
+                          publicCatalogVisible
+                            ? "Modelo publicado"
+                            : "Modelo oculto en el catálogo público",
+                        );
+                      }}
+                    />
+                    Visible en catálogo público
+                  </label>
+                  {publicationIssues.length > 0 && (
+                    <small>
+                      Para publicar: {publicationIssues.join(". ")}.
+                    </small>
+                  )}
+                  <small>
+                    Orden: {m.publicSortOrder ?? 0}. Descripción, orden y foto
+                    en Editar receta → Datos y foto.
+                  </small>
                 </div>
               </div>
             </article>
@@ -233,6 +369,10 @@ export default function CatalogoPage() {
           onSave={async (m) => {
             await services.repos!.models.save(m);
             await refresh();
+            await cache.invalidateQueries({
+              queryKey: ["public-catalog-status"],
+            });
+            await cache.invalidateQueries({ queryKey: ["public-catalog"] });
             setEdit(null);
           }}
         />
@@ -256,6 +396,7 @@ function ModelEditor({
   const [m, setM] = useState(value),
     [tab, setTab] = useState("Datos y foto"),
     a = useAction();
+  const publicationIssues = publicPublicationIssues(m, materials, settings);
   const [essence, setEssence] = useState(
     materials.find(
       (x) =>
@@ -347,6 +488,48 @@ function ModelEditor({
                 onChange={(e) => set("presentation", e.target.value)}
               />
             </Field>
+            <Field label="Descripción para clientes (opcional)">
+              <textarea
+                value={m.publicDescription ?? ""}
+                onChange={(event) =>
+                  set("publicDescription", event.target.value)
+                }
+              />
+            </Field>
+            <Field label="Orden en catálogo público">
+              <input
+                type="number"
+                step="1"
+                value={m.publicSortOrder ?? 0}
+                onChange={(event) =>
+                  set("publicSortOrder", event.target.valueAsNumber)
+                }
+              />
+            </Field>
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={!!m.publicCatalogVisible}
+                disabled={
+                  !m.publicCatalogVisible && publicationIssues.length > 0
+                }
+                onChange={(event) =>
+                  set("publicCatalogVisible", event.target.checked)
+                }
+              />
+              Visible en catálogo público
+            </label>
+            {publicationIssues.length > 0 && (
+              <p role="status">
+                Para publicar: {publicationIssues.join(". ")}.
+              </p>
+            )}
+            <p className="shopping-hint">
+              Nombre, presentación, descripción y foto serán públicos al activar
+              este control y guardar. El precio corresponde a menudeo con el IVA
+              inicial. Escribe únicamente información para clientes.
+            </p>
             <ImageUploader
               value={m.imageUrl}
               onChange={(imageUrl, imagePublicId) =>
@@ -522,8 +705,21 @@ function ModelEditor({
           </div>
         )}
         {a.feedback}
+        {m.publicCatalogVisible && publicationIssues.length > 0 && (
+          <Alert error>
+            {publicationIssues.join(". ")}. Completa los datos u oculta el
+            modelo antes de guardar.
+          </Alert>
+        )}
         <div className="actions">
-          <button disabled={a.busy}>Guardar modelo</button>
+          <button
+            disabled={
+              a.busy ||
+              (!!m.publicCatalogVisible && publicationIssues.length > 0)
+            }
+          >
+            Guardar modelo
+          </button>
           <button type="button" className="secondary" onClick={onClose}>
             Cancelar
           </button>

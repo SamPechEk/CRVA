@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "npm run manual:check && tsc --noEmit && vite build",
+    "build": "npm run manual:check && npm run catalog:check && tsc --noEmit && vite build && node scripts/check-public-boundary.mjs",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --project demo-cotizador --only firestore \"vitest run src/adapters/firebase/rules.emulator.test.ts\"",
     "manual:generate": "node scripts/generate-manual.mjs",
-    "manual:check": "node scripts/generate-manual.mjs --check"
+    "manual:check": "node scripts/generate-manual.mjs --check",
+    "catalog:generate": "node scripts/generate-public-catalog-demo.mjs",
+    "catalog:check": "node scripts/generate-public-catalog-demo.mjs --check"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",

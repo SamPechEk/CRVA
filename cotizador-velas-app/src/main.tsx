@@ -6,6 +6,7 @@ import "./index.css";
 import "./theme/theme.css";
 import "./manual/manual.css";
 import "./shopping.css";
+import "./publicCatalog.css";
 import { ThemeProvider } from "./theme/ThemeProvider";
 const client = new QueryClient({
   defaultOptions: {
