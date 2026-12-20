@@ -47,6 +47,7 @@ export function projectPublicModel(
   ).final;
   return publicCatalogItemSchema.parse({
     modelId: model.id,
+    code: model.code,
     name: model.name,
     presentation: model.presentation,
     description: model.publicDescription ?? "",

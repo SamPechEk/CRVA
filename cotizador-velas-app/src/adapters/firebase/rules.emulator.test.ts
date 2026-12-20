@@ -257,8 +257,25 @@ it.skipIf(!enabled)(
       { ...item, sortOrder: "0" },
       { ...item, updatedAt: "hoy" },
       { ...item, modelId: "otro" },
+      { ...item, code: 123 },
+      { ...item, code: null },
     ])
       await assertFails(setDoc(ref, invalid));
+    const { code, ...legacy } = item;
+    expect(code).toBe(seedV4.models[0].code);
+    await assertSucceeds(setDoc(ref, legacy));
+    const guest = env.unauthenticatedContext().firestore();
+    expect(
+      (
+        await assertSucceeds(getDoc(doc(guest, "publicCatalog", item.modelId)))
+      ).data(),
+    ).not.toHaveProperty("code");
+    await assertSucceeds(setDoc(ref, item));
+    expect(
+      (
+        await assertSucceeds(getDoc(doc(guest, "publicCatalog", item.modelId)))
+      ).data()!.code,
+    ).toBe(code);
     for (const key of [
       "cost",
       "recipeItems",
@@ -315,9 +332,11 @@ it.skipIf(!enabled)(
     await r.models.save(model);
     const ref = doc(guest, "publicCatalog", model.id),
       first = (await getDoc(ref)).data()!;
+    expect(first.code).toBe(model.code);
     expect(Object.keys(first).sort()).toEqual(
       [
         "modelId",
+        "code",
         "name",
         "presentation",
         "description",
@@ -336,6 +355,7 @@ it.skipIf(!enabled)(
     expect((await getDoc(ref)).data()!.retailPrice).toBe(first.retailPrice);
     await r.publicCatalog.publishAll();
     expect((await getDoc(ref)).data()!.retailPrice).not.toBe(first.retailPrice);
+    expect((await getDoc(ref)).data()!.code).toBe(model.code);
     await r.models.save({ ...model, publicCatalogVisible: false });
     expect((await getDoc(doc(a, "publicCatalog", model.id))).exists()).toBe(
       false,

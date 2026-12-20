@@ -16,8 +16,10 @@ service cloud.firestore {
   function publicDate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'); }
   function publicImage(v) { return v == null || (v is string && v.matches('^https?://.+')); }
   function validPublicItem(d, id) {
-    let fields = ['modelId','name','presentation','description','imageUrl','retailPrice','isVisible','sortOrder','updatedAt'];
-    return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+    let fields = ['modelId','code','name','presentation','description','imageUrl','retailPrice','isVisible','sortOrder','updatedAt'];
+    let required = ['modelId','name','presentation','description','imageUrl','retailPrice','isVisible','sortOrder','updatedAt'];
+    return d.keys().hasOnly(fields) && d.keys().hasAll(required)
+      && (!('code' in d) || d.code is string)
       && d.modelId == id && d.modelId is string && d.name is string && d.name.size()>0
       && d.presentation is string && d.presentation.size()>0 && d.description is string && d.imageUrl != null && publicImage(d.imageUrl)
       && nonnegative(d.retailPrice) && float(d.retailPrice)>0 && d.isVisible is bool && d.sortOrder is int && publicDate(d.updatedAt);

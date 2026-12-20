@@ -38,6 +38,7 @@ it("sincroniza foto, texto y orden; recalcula al actualizar y elimina al ocultar
   let data = await localPublicCatalogReader.load();
   expect(data.items).toHaveLength(1);
   expect(data.items[0].sortOrder).toBe(3);
+  expect(data.items[0].code).toBe(model.code);
   const previous = data.items[0].retailPrice;
   const paraffin = s.materials.find((m) => m.id === "INS-03")!;
   await r.materials.save({

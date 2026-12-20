@@ -23,6 +23,7 @@ export const publicCatalogItemSchema = z
       .string()
       .min(1)
       .refine((value) => value !== "_config"),
+    code: z.string().optional(),
     name: z.string().trim().min(1),
     presentation: z.string().trim().min(1),
     description: z.string(),

@@ -28,6 +28,7 @@ it("proyecta exclusivamente campos permitidos con precio final de menudeo del do
   expect(Object.keys(projected).sort()).toEqual(
     [
       "modelId",
+      "code",
       "name",
       "presentation",
       "description",
@@ -49,10 +50,21 @@ it("proyecta exclusivamente campos permitidos con precio final de menudeo del do
       .toFixed(),
   );
   expect(projected.description).toBe("");
+  expect(projected.code).toBe(model.code);
   expect(
     publicCatalogItemSchema.safeParse({ ...projected, cost: "1" }).success,
   ).toBe(false);
   expect(projected).not.toHaveProperty("recipeItems");
+});
+it("lee publicaciones antiguas sin código y valida el tipo cuando existe", () => {
+  const item = projectPublicModel(model, s.materials, s.settings!, now);
+  const { code, ...legacy } = item;
+  expect(code).toBe(model.code);
+  expect(publicCatalogItemSchema.parse(legacy)).not.toHaveProperty("code");
+  for (const invalid of [null, 1, false])
+    expect(
+      publicCatalogItemSchema.safeParse({ ...item, code: invalid }).success,
+    ).toBe(false);
 });
 it("bloquea precios de cero, foto ausente y presentación vacía antes de publicar", () => {
   const cases = [
