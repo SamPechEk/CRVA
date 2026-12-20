@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import { ShoppingBag } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuotes } from "../hooks/useQuotes";
 import { useClients } from "../hooks/useClients";
@@ -9,7 +10,16 @@ import { services } from "../services/container";
 import { duplicateQuote } from "../services/quoteService";
 import { Field, Table, Modal, Alert, useAction } from "../components/common/UI";
 import { ClientPreview } from "../components/common/ClientPreviewModal";
+import { useCatalogData } from "../hooks/useCatalogData";
+import { sum } from "../domain/formulas";
+import {
+  quoteShoppingSource,
+  prepareShoppingTransfer,
+} from "../services/shoppingService";
 export default function HistorialPage() {
+  const navigate = useNavigate(),
+    { data: catalog } = useCatalogData();
+  const [selection, setSelection] = useState<Record<string, Quote>>({});
   const [params] = useSearchParams(),
     [filter, setFilter] = useState({
       status: "",
@@ -24,6 +34,14 @@ export default function HistorialPage() {
     a = useAction(),
     cache = useQueryClient(),
     items = q.data?.pages.flatMap((p) => p.items) ?? [];
+  function openShopping(quotes: Quote[]) {
+    void a.run(async () => {
+      const sources = quotes.map((quote) =>
+        quoteShoppingSource(quote, catalog!.models, catalog!.materials),
+      );
+      navigate("/compras", { state: prepareShoppingTransfer(sources) });
+    }, "Lista preparada");
+  }
   return (
     <div className="page">
       <div className="page-heading">
@@ -42,6 +60,7 @@ export default function HistorialPage() {
           onSubmit={(e) => {
             e.preventDefault();
             setFilter(draft);
+            setSelection({});
           }}
         >
           <Field label="Folio exacto">
@@ -81,6 +100,31 @@ export default function HistorialPage() {
         {q.error && <Alert error>{q.error.message}</Alert>}
         <Table
           heads={[
+            <input
+              type="checkbox"
+              aria-label="Seleccionar visibles"
+              checked={
+                items.length > 0 && items.every((item) => !!selection[item.id])
+              }
+              ref={(input) => {
+                if (input)
+                  input.indeterminate =
+                    items.some((item) => !!selection[item.id]) &&
+                    !items.every((item) => !!selection[item.id]);
+              }}
+              disabled={!items.length}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setSelection((current) => {
+                  const next = { ...current };
+                  for (const item of items) {
+                    if (checked) next[item.id] = item;
+                    else delete next[item.id];
+                  }
+                  return next;
+                });
+              }}
+            />,
             "Folio / fecha",
             "Cliente",
             "Modelo",
@@ -91,6 +135,22 @@ export default function HistorialPage() {
         >
           {items.map((item) => (
             <tr key={item.id}>
+              <td>
+                <input
+                  type="checkbox"
+                  aria-label={"Seleccionar " + item.folio}
+                  checked={!!selection[item.id]}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSelection((current) => {
+                      const next = { ...current };
+                      if (checked) next[item.id] = item;
+                      else delete next[item.id];
+                      return next;
+                    });
+                  }}
+                />
+              </td>
               <td>
                 <b>{item.folio}</b>
                 <small>
@@ -126,6 +186,14 @@ export default function HistorialPage() {
               </td>
               <td>
                 <div className="actions">
+                  <button
+                    className="text-button"
+                    disabled={!catalog || a.busy}
+                    onClick={() => openShopping([item])}
+                  >
+                    <ShoppingBag size={16} />
+                    Ver insumos por comprar
+                  </button>
                   <button
                     className="text-button"
                     onClick={() => setSelected(item)}
@@ -191,6 +259,34 @@ export default function HistorialPage() {
           </button>
         )}
       </section>
+      {Object.keys(selection).length > 0 && (
+        <aside
+          className="shopping-history-selection print:hidden"
+          aria-label="Cotizaciones seleccionadas"
+        >
+          <p>
+            <b>{Object.keys(selection).length} cotizaciones seleccionadas</b> ·{" "}
+            {sum(
+              Object.values(selection).flatMap((q) =>
+                q.items.map((i) => i.quantity),
+              ),
+            ).toString()}{" "}
+            velas en total
+          </p>
+          <div className="actions">
+            <button
+              disabled={!catalog || a.busy}
+              onClick={() => openShopping(Object.values(selection))}
+            >
+              <ShoppingBag size={17} />
+              Calcular insumos a comprar
+            </button>
+            <button className="secondary" onClick={() => setSelection({})}>
+              Limpiar selección
+            </button>
+          </div>
+        </aside>
+      )}
       {selected && (
         <Modal
           title={"Snapshot interno · " + selected.folio}
@@ -205,9 +301,19 @@ export default function HistorialPage() {
             {money(selected.productionCost)} · Utilidad:{" "}
             {money(selected.profit)}
           </p>
-          <Table heads={["Insumo", "Cantidad / vela", "Costo / vela"]}>
-            {selected.costBreakdownSnapshot.map((l) => (
-              <tr key={l.materialId}>
+          <Table
+            heads={[
+              "Modelo",
+              "Piezas",
+              "Insumo",
+              "Cantidad / vela",
+              "Costo / vela",
+            ]}
+          >
+            {selected.costBreakdownSnapshot.map((l, index) => (
+              <tr key={`${l.modelId ?? "original"}-${l.materialId}-${index}`}>
+                <td>{l.modelName ?? selected.items[0]?.modelName ?? "—"}</td>
+                <td>{l.quantity ?? selected.items[0]?.quantity ?? "—"}</td>
                 <td>{l.name}</td>
                 <td>
                   {l.quantityPerCandle} {l.unit}

@@ -1,5 +1,6 @@
 # Dependencias y compilaciones
 **/node_modules/
+**/.npm-cache/
 **/dist/
 **/coverage/
 **/.firebase/

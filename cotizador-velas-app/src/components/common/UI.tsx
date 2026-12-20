@@ -32,15 +32,18 @@ export function Kpi({
   value,
   detail,
   accent = false,
+  badge,
 }: {
   label: string;
   value: ReactNode;
   detail?: string;
   accent?: boolean;
+  badge?: string;
 }) {
   return (
     <article className={"kpi " + (accent ? "accent" : "")}>
       <span>{label}</span>
+      {badge && <span className="badge kpi-badge">{badge}</span>}
       <strong>{value}</strong>
       {detail && <small>{detail}</small>}
     </article>
@@ -50,7 +53,7 @@ export function Table({
   heads,
   children,
 }: {
-  heads: string[];
+  heads: ReactNode[];
   children: ReactNode;
 }) {
   return (
@@ -58,8 +61,8 @@ export function Table({
       <table>
         <thead>
           <tr>
-            {heads.map((h) => (
-              <th key={h}>{h}</th>
+            {heads.map((h, index) => (
+              <th key={typeof h === "string" ? h : index}>{h}</th>
             ))}
           </tr>
         </thead>

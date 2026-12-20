@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Flame } from "lucide-react";
 import { services } from "../services/container";
 import { Field, useAction } from "../components/common/UI";
+import { ThemeToggle } from "../theme/ThemeToggle";
+import { DeveloperCredit } from "../components/layout/DeveloperCredit";
 export default function LoginPage() {
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
@@ -26,6 +28,7 @@ export default function LoginPage() {
         <small>Precisión en cada vela. Claridad en cada pedido.</small>
       </section>
       <div className="login-form">
+        <ThemeToggle />
         <h2>Bienvenida a tu estudio</h2>
         {services.configured ? (
           <>
@@ -86,6 +89,7 @@ export default function LoginPage() {
           </>
         )}
         {a.feedback}
+        <DeveloperCredit />
       </div>
     </div>
   );

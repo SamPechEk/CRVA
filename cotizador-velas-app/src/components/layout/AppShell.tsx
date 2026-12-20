@@ -14,18 +14,25 @@ import {
   X,
   LogOut,
   WifiOff,
+  BookOpen,
+  ShoppingBag,
 } from "lucide-react";
 import { services } from "../../services/container";
-const links = [
-  ["/", "Cotizador", Calculator],
-  ["/modelos", "Modelos", Shapes],
-  ["/insumos", "Insumos", Package],
-  ["/mayoreo-equilibrio", "Mayoreo y equilibrio", ChartNoAxesCombined],
-  ["/resumen", "Resumen", ChartPie],
-  ["/cotizaciones", "Cotizaciones", History],
-  ["/clientes", "Clientes", Users],
-  ["/parametros", "Parámetros", Settings],
-] as const;
+import { appNavigation } from "../../config/navigation";
+import { ThemeToggle } from "../../theme/ThemeToggle";
+import { DeveloperCredit } from "./DeveloperCredit";
+const icons = {
+  Calculator,
+  Shapes,
+  Package,
+  ChartNoAxesCombined,
+  ChartPie,
+  History,
+  Users,
+  Settings,
+  BookOpen,
+  ShoppingBag,
+};
 export function AppShell() {
   const [open, setOpen] = useState(false),
     [online, setOnline] = useState(navigator.onLine);
@@ -66,17 +73,20 @@ export function AppShell() {
         </div>
         <p className="nav-label">TU ESPACIO DE TRABAJO</p>
         <nav aria-label="Principal">
-          {links.map(([path, label, Icon]) => (
-            <NavLink
-              key={path}
-              to={path}
-              end={path === "/"}
-              onClick={() => setOpen(false)}
-            >
-              <Icon size={19} />
-              {label}
-            </NavLink>
-          ))}
+          {appNavigation.map(({ path, label, icon }) => {
+            const Icon = icons[icon];
+            return (
+              <NavLink
+                key={path}
+                to={path}
+                end={path === "/"}
+                onClick={() => setOpen(false)}
+              >
+                <Icon size={19} />
+                {label}
+              </NavLink>
+            );
+          })}
         </nav>
         <div className="sidebar-bottom">
           {services.demo ? (
@@ -99,6 +109,7 @@ export function AppShell() {
               </small>
             </div>
           )}
+          <ThemeToggle />
           <button
             className="secondary"
             onClick={() => {
@@ -124,6 +135,7 @@ export function AppShell() {
           </div>
         )}
         <Outlet />
+        <DeveloperCredit />
       </main>
     </div>
   );

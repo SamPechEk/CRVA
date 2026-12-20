@@ -11,7 +11,16 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
-const colors = ["#97482F", "#B58A52", "#45634D", "#6D607B"];
+const colors = [1, 2, 3, 4].map((index) => `var(--chart-${index})`);
+const tooltipStyle = {
+  backgroundColor: "var(--paper)",
+  color: "var(--ink)",
+  border: "1px solid var(--border)",
+  borderRadius: 9,
+};
+const legend = (value: string) => (
+  <span style={{ color: "var(--ink)" }}>{value}</span>
+);
 export function Donut({ data }: { data: { name: string; value: number }[] }) {
   return (
     <div
@@ -28,13 +37,19 @@ export function Donut({ data }: { data: { name: string; value: number }[] }) {
             innerRadius={65}
             outerRadius={95}
             paddingAngle={4}
+            stroke="var(--paper)"
           >
             {data.map((_, i) => (
               <Cell key={i} fill={colors[i % 4]} />
             ))}
           </Pie>
-          <Tooltip formatter={(v: number) => "$" + v.toFixed(2)} />
-          <Legend />
+          <Tooltip
+            formatter={(v: number) => "$" + v.toFixed(2)}
+            contentStyle={tooltipStyle}
+            itemStyle={{ color: "var(--ink)" }}
+            labelStyle={{ color: "var(--ink)" }}
+          />
+          <Legend formatter={legend} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -60,11 +75,30 @@ export function Bars({
           data={data}
           margin={{ top: 20, right: 12, bottom: 5, left: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="name" />
-          <YAxis width={45} />
-          <Tooltip />
-          <Legend />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            vertical={false}
+            stroke="var(--chart-grid)"
+          />
+          <XAxis
+            dataKey="name"
+            tick={{ fill: "var(--muted)" }}
+            axisLine={{ stroke: "var(--border)" }}
+            tickLine={{ stroke: "var(--border)" }}
+          />
+          <YAxis
+            width={45}
+            tick={{ fill: "var(--muted)" }}
+            axisLine={{ stroke: "var(--border)" }}
+            tickLine={{ stroke: "var(--border)" }}
+          />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            itemStyle={{ color: "var(--ink)" }}
+            labelStyle={{ color: "var(--ink)" }}
+            cursor={{ fill: "var(--soft)" }}
+          />
+          <Legend formatter={legend} />
           {keys.map((key, i) => (
             <Bar
               key={key}

@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run manual:check && tsc --noEmit && vite build",
     "test": "vitest run",
-    "test:rules": "firebase emulators:exec --project demo-cotizador --only firestore 'vitest run src/adapters/firebase/rules.emulator.test.ts'"
+    "test:rules": "firebase emulators:exec --project demo-cotizador --only firestore \"vitest run src/adapters/firebase/rules.emulator.test.ts\"",
+    "manual:generate": "node scripts/generate-manual.mjs",
+    "manual:check": "node scripts/generate-manual.mjs --check"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",
@@ -34,6 +36,7 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.0",
+    "esbuild": "0.25.12",
     "firebase-tools": "^14.27.0",
     "jsdom": "^26.1.0",
     "postcss": "^8.5.0",

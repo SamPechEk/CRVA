@@ -14,6 +14,8 @@ import ResumenPage from "./pages/ResumenPage";
 import HistorialPage from "./pages/HistorialPage";
 import ClientesPage from "./pages/ClientesPage";
 import ParametrosPage from "./pages/ParametrosPage";
+import ManualPage from "./pages/ManualPage";
+import ComprasPage from "./pages/ComprasPage";
 function Content() {
   const c = useCatalogData(),
     refresh = useRefresh(),
@@ -60,6 +62,8 @@ function Content() {
             <Route path="cotizaciones" element={<HistorialPage />} />
             <Route path="clientes" element={<ClientesPage />} />
             <Route path="parametros" element={<ParametrosPage />} />
+            <Route path="manual" element={<ManualPage />} />
+            <Route path="compras" element={<ComprasPage />} />
             <Route
               path="*"
               element={

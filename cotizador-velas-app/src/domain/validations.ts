@@ -108,6 +108,9 @@ export const clientSchema = z.object({
 });
 export const fixedSchema = z.object({ id, name: id, monthlyAmount: numeric });
 const lineSchema = z.object({
+  modelId: id.optional(),
+  modelName: id.optional(),
+  quantity: z.number().int().positive().optional(),
   materialId: id,
   name: id,
   category: z.enum(categories),
@@ -140,6 +143,14 @@ export const quoteSchema = z.object({
         quantity: z.number().int().positive(),
         unitPrice: numeric,
         subtotal: numeric,
+        productionSnapshot: z
+          .object({
+            modelCode: id,
+            recipeItems: modelSchema.shape.recipeItems,
+            batchConfig: modelSchema.shape.batchConfig,
+            materialUnits: z.record(z.enum(units)),
+          })
+          .optional(),
       }),
     )
     .min(1),

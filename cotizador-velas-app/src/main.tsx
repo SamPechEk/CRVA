@@ -3,6 +3,10 @@ import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import "./index.css";
+import "./theme/theme.css";
+import "./manual/manual.css";
+import "./shopping.css";
+import { ThemeProvider } from "./theme/ThemeProvider";
 const client = new QueryClient({
   defaultOptions: {
     queries: { staleTime: 300000, retry: 1, refetchOnWindowFocus: false },
@@ -10,8 +14,10 @@ const client = new QueryClient({
 });
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <QueryClientProvider client={client}>
-      <App />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={client}>
+        <App />
+      </QueryClientProvider>
+    </ThemeProvider>
   </React.StrictMode>,
 );

@@ -50,7 +50,7 @@ Firestore evalúa el permiso en las solicitudes al servidor. Los datos previamen
 
 ## Cloudinary Free
 
-1. Crea una cuenta Cloudinary Free. En Settings → Upload crea un **Unsigned Upload Preset**. Restringe formatos a JPG/PNG/WebP y tamaño a 5 MB también en el preset. Deshabilita sobrescritura y configura una carpeta dedicada.
+1. Crea una cuenta Cloudinary Free. En Settings → Upload crea un **Unsigned Upload Preset**. Restringe formatos a JPG/PNG/WebP, deshabilita sobrescritura, activa `disallow_public_id` y configura una carpeta dedicada. La app limita los archivos a 5 MB; [Cloudinary no admite un límite de tamaño por preset](https://cloudinary.com/documentation/upload_presets). Ese control del cliente no impide cargas directas fuera de la app, que quedan sujetas a los límites de la cuenta.
 2. Copia cloud name y preset a `VITE_CLOUDINARY_CLOUD_NAME` y `VITE_CLOUDINARY_UPLOAD_PRESET`. No se usa API secret en frontend.
 3. Desde Modelos o Parámetros sube una foto/logo. La app valida MIME y tamaño, envía un FormData por fetch y guarda sólo URL y public ID en Firestore.
 4. Visualización: `f_auto,q_auto,w_800,c_limit`. PDF: `f_jpg,q_85,w_400,c_limit`, con CORS anónimo y fallback sin foto cuando falla.
@@ -79,7 +79,7 @@ Si tu entorno tiene el home de sólo lectura, configura `npm_config_cache=/tmp/n
 
 ## Operación
 
-- **Cotizador:** modelo, cantidad, margen e IVA explícitos. La cantidad sugiere una tarifa; sólo se aplica al pulsar su botón. Cambiar insumos actualiza los costos derivados, nunca los snapshots guardados. El cálculo usa margen bruto real `costo / (1 − margen)`.
+- **Cotizador:** agrega varios modelos en un pedido, cada uno con su cantidad; puedes quitar renglones y consultar su desglose interno. El margen y el IVA son comunes al pedido. La suma de piezas sugiere una tarifa; sólo se aplica al pulsar su botón. Los cálculos usan la precisión completa del motor hasta presentar o persistir los importes. El acordeón mantiene un único modelo abierto; los cuatro KPI unitarios y el desglose siguen al modelo inspeccionado, y los otros seis KPI abarcan el pedido completo. Los insumos y el desembolso inicial se deduplican por identificador. Con más de tres modelos, sólo la lista tiene scroll interno; las acciones permanecen fijas al pie. Cambiar insumos actualiza los costos derivados, nunca los snapshots guardados. El cálculo usa margen bruto real `costo / (1 − margen)`. PDF, WhatsApp e historial conservan todos los modelos del pedido.
 - **Modelos:** crear, duplicar, desactivar, foto, receta y lote. Energía y trabajo se calculan automáticamente desde el lote; el reposo cuesta cero. Las ceras usan g o kg y el asistente convierte a gramos. Selecciona la esencia en ml antes de aplicar la sugerencia.
 - **Insumos:** costo unitario = precio del paquete / cantidad real comprada. La edición de cantidades y precios se realiza en el diálogo Editar. Se bloquea desactivar un insumo usado, mostrando los modelos afectados. Energía/mano de obra son roles únicos, siempre vinculados a modelos activos.
 - **Mayoreo:** rangos continuos y márgenes estrictamente decrecientes. La base hereda el margen configurado. Cambiar la base a un margen menor puede exigir ajustar primero los demás niveles en esa misma pantalla. Mezcla de modelos activos debe sumar 100%, tolerancia 0.0001.
@@ -97,7 +97,7 @@ La restauración valida Zod, referencias y coherencia antes de solicitar escribi
 
 Las reglas rechazan cuentas no autorizadas/no verificadas, borrado físico de modelos/insumos/cotizaciones y cambios al snapshot de una cotización. Validan campos numéricos, categorías, roles, IVA, lote y margen de tarifas frente a Menudeo. La lógica de referencias cruzadas de recetas, sumas de mezcla, escalones completos y fórmulas se valida en el dominio/repositorios del cliente. Firestore Rules no ejecuta consultas inversas ni recorre listas arbitrarias: no equivale a constraints SQL para esos invariantes ante escritura manual de una cuenta autorizada. Las cuentas activas son operadoras de confianza; no edites documentos directamente. Para un modelo de usuarios hostiles se requiere otro diseño de datos/servicio autoritativo. Los folios concurrentes de la aplicación se asignan exclusivamente con `runTransaction` sobre `counters/quotes`; las reglas no distinguen una transacción SDK de otras escrituras atómicas.
 
-La restauración/exportación completa hace lecturas/escrituras proporcionales al tamaño del respaldo; úsala con conciencia de las cuotas Spark. Los catálogos se cargan una vez cada cinco minutos y se invalidan al mutar. El historial usa índices compuestos incluidos. No se han configurado una cuenta Firebase real ni un preset Cloudinary en este repositorio: requieren los valores del negocio. No se ha publicado ningún sitio.
+La restauración/exportación completa hace lecturas/escrituras proporcionales al tamaño del respaldo; úsala con conciencia de las cuotas Spark. Los catálogos se cargan una vez cada cinco minutos y se invalidan al mutar. El historial usa índices compuestos incluidos. La configuración local de Firebase y Cloudinary está en `.env`, excluido de Git; cada entorno necesita sus propios valores. Consulta `VALIDATION.md` para conocer el estado de publicación y verificación.
 
 ## Arquitectura y diseño
 
@@ -106,3 +106,17 @@ La restauración/exportación completa hace lecturas/escrituras proporcionales a
 Se aplicó [UI/UX PRO MAX](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Las decisiones están en `design-system/cotizador-de-velas/MASTER.md`: crema, terracota, texto carbón, título editorial, cifras tabulares, foco visible, objetivos táctiles de 44 px, menú móvil, diálogos nativos y reduced-motion. El navegador de la sesión bloqueó la vista local: la comprobación visual a 375 px/1280 px queda pendiente, aunque existen estilos responsivos y pruebas de formularios con Testing Library.
 
 Consulta `MIGRATION_MYSQL.md` para implementar nuevos adaptadores sin cambiar páginas ni dominio.
+
+## Manual, tema y autoría
+
+`/manual` integra la guía de los nueve módulos, un índice con búsqueda, cuatro diagramas SVG adaptables y el botón **Imprimir / Guardar como PDF**. La impresión fuerza fondo claro y excluye navegación y firma. La copia completa está en [`docs/MANUAL_DE_USUARIO.md`](../docs/MANUAL_DE_USUARIO.md), con diagramas Mermaid equivalentes. Ambas versiones comparten los bloques de `src/manual/content.ts`, `modules.ts` y `diagrams.ts`; los ejemplos numéricos se calculan desde `seedV4` y el dominio. Después de editar esa fuente ejecuta `npm run manual:generate`. `npm run manual:check` detecta diferencias y forma parte de la compilación.
+
+El selector **Modo oscuro / Modo claro** está en la barra lateral y en el acceso. `ThemeProvider` aplica la clase `dark` y los tokens semánticos de `src/theme/theme.css` a pantallas, diálogos, gráficos y manual. La preferencia `theme` se conserva en este navegador; sin elección expresa sigue el sistema. El script de `index.html` la aplica antes de montar React. Los PDF comerciales de jsPDF mantienen su presentación blanca y no dependen del tema. El pie incluye la firma enlazada de SamPechEk, excluida de impresión.
+
+## Lista de compras
+
+`/compras` permite planear manualmente, llevar el borrador con **Insumos a comprar** o agrupar cotizaciones seleccionadas/importadas. El motor puro está en `packages/domain/src/shoppingList.ts`, expuesto por `src/domain/shoppingList.ts`; usa un constructor Decimal independiente con precisión 40. Consolida cantidades y trazabilidad, calcula paquetes con `ceil`, existencias, colchón, sobrantes y recursos separados. Cuando hay versiones distintas de un modelo conserva cada receta antes de sumar los materiales.
+
+Las compras usan precios/presentaciones actuales del catálogo. Los nuevos ítems de cotización incluyen `productionSnapshot` opcional (receta, lote, código y unidades) dentro de la misma escritura existente; las cotizaciones anteriores se leen desde sus dosis congeladas con un aviso sobre el lote estimado. No se migran ni alteran snapshots, reglas o índices. Los cambios de unidad compatibles se convierten explícitamente al calcular compras.
+
+La planeación, existencias y firmas del carrito usan el puerto `BrowserStorage` y su adaptador local (`velas_shopping_list_state_v1`); no hay colección de compras, listeners, Functions ni escrituras a Firestore por calcular. El borrador y la transferencia se conservan en `sessionStorage`. El importador reutiliza `useQuotes` y su caché de cinco minutos; lee páginas de 25 sólo por acción de la usuaria. **Seleccionar todas las aceptadas** solicita esas páginas de forma secuencial y permite detenerse. Copiar produce una lista interna con costos de compra; la impresión usa fondo claro y casillas vacías. El manual explica la operación y las limitaciones.

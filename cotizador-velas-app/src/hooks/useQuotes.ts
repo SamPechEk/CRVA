@@ -5,10 +5,15 @@ export function useQuotes(filter: {
   clientId?: string;
   folio?: string;
 }) {
+  // Empty filters share one cache entry across history and the import picker.
+  const normalized = Object.fromEntries(
+    Object.entries(filter).filter(([, value]) => !!value),
+  );
   return useInfiniteQuery({
-    queryKey: ["quotes", filter],
+    queryKey: ["quotes", normalized],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => services.repos!.quotes.page(pageParam, filter),
+    queryFn: ({ pageParam }) =>
+      services.repos!.quotes.page(pageParam, normalized),
     getNextPageParam: (p) => p.nextCursor,
     staleTime: 300000,
   });

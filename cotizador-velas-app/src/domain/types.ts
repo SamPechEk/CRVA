@@ -121,6 +121,17 @@ export interface QuoteItem {
   quantity: number;
   unitPrice: Num;
   subtotal: Num;
+  productionSnapshot?: {
+    modelCode: string;
+    recipeItems: RecipeItem[];
+    batchConfig: BatchConfig;
+    materialUnits: Record<string, Unit>;
+  };
+}
+export interface QuoteCostLine extends CostLine {
+  modelId?: string;
+  modelName?: string;
+  quantity?: number;
 }
 export interface Quote {
   id: string;
@@ -132,7 +143,7 @@ export interface Quote {
   marginPct: Num;
   ivaPct: Num;
   items: QuoteItem[];
-  costBreakdownSnapshot: CostLine[];
+  costBreakdownSnapshot: QuoteCostLine[];
   subtotal: Num;
   iva: Num;
   total: Num;

@@ -1,0 +1,228 @@
+:root {
+  --canvas: #f7f3ed;
+  --paper: #fffdfa;
+  --ink: #302b27;
+  --muted: #70665d;
+  --accent: #97482f;
+  --border: #d5cbc0;
+  --soft: #efe8de;
+  --error: #a32d27;
+  --button-bg: #97482f;
+  --button-hover: #783720;
+  --on-button: #ffffff;
+  --input: #ffffff;
+  --input-border: #a99b8e;
+  --nav-hover: #f5eee5;
+  --nav-active: #f0e1d5;
+  --nav-ink: #873f28;
+  --badge-bg: #faf5ed;
+  --badge-ink: #695b4e;
+  --badge-border: #d2c4b3;
+  --reference-bg: #eee8f2;
+  --reference-ink: #665173;
+  --reference-border: #d6cadf;
+  --model-art: #f2e6d6;
+  --model-ink: #a97748;
+  --hero: #43362e;
+  --hero-ink: #fff6e8;
+  --hero-label: #e9d2ba;
+  --hero-unit: #d9c1ad;
+  --hero-description: #dfc9b5;
+  --hero-eyebrow: #dec1a1;
+  --hero-small: #d2b69b;
+  --sage-bg: #e8eddf;
+  --table-head: #f2ede5;
+  --table-ink: #706257;
+  --row-border: #ebe4db;
+  --cost-low: #f0eee8;
+  --cost-medium: #f2dfc2;
+  --cost-medium-ink: #754626;
+  --cost-high: #ead0bf;
+  --cost-high-ink: #753b25;
+  --total-row: #f1ebe1;
+  --selected-row: #f2dfcb;
+  --alert-border: #cec7a6;
+  --alert-bg: #f5f1df;
+  --alert-ink: #655629;
+  --error-border: #ce8c82;
+  --error-bg: #fceee9;
+  --error-ink: #8b2923;
+  --text-hover: #f2e5d8;
+  --text-hover-ink: #713823;
+  --model-bg-1: #ece1d2;
+  --model-bg-2: #e2dfd2;
+  --model-bg-3: #e5dbd0;
+  --model-bg-4: #ded7ce;
+  --candle-ink: #9d6844;
+  --candle-light: #fff8df;
+  --candle-shade: #ecdbbb;
+  --candle-border: #c8ac86;
+  --calculated: #f1eade;
+  --calculated-ink: #65584b;
+  --uploader-border: #b5a391;
+  --uploader-ink: #876849;
+  --demo-bg: #eee0cc;
+  --demo-ink: #75542f;
+  --muted-row-bg: #faf8f4;
+  --chart-1: #97482f;
+  --chart-2: #b58a52;
+  --chart-3: #45634d;
+  --chart-4: #6d607b;
+  --chart-grid: #d5cbc0;
+}
+:root.dark {
+  --canvas: #181412;
+  --paper: #241f1b;
+  --ink: #f3ece4;
+  --muted: #c0b4aa;
+  --accent: #e1a184;
+  --border: #51443a;
+  --soft: #342c26;
+  --error: #ffb5a8;
+  --button-bg: #9b4a30;
+  --button-hover: #813c28;
+  --on-button: #fff7ef;
+  --input: #2b2521;
+  --input-border: #8a7767;
+  --nav-hover: #312923;
+  --nav-active: #483026;
+  --nav-ink: #f2bca2;
+  --badge-bg: #342820;
+  --badge-ink: #e3c5ae;
+  --badge-border: #7d604a;
+  --reference-bg: #352b3d;
+  --reference-ink: #dbc5ea;
+  --reference-border: #756280;
+  --model-art: #403124;
+  --model-ink: #e3b98b;
+  --hero: #39291f;
+  --hero-ink: #fff3e7;
+  --hero-label: #edceb4;
+  --hero-unit: #dfbda4;
+  --hero-description: #e2c2a9;
+  --hero-eyebrow: #ecc6a2;
+  --hero-small: #e2bd9b;
+  --sage-bg: #2a3629;
+  --table-head: #302822;
+  --table-ink: #d6c4b5;
+  --row-border: #483b32;
+  --cost-low: #302a24;
+  --cost-medium: #443322;
+  --cost-medium-ink: #f1c797;
+  --cost-high: #4b2d22;
+  --cost-high-ink: #f4c2a6;
+  --total-row: #392f27;
+  --selected-row: #483127;
+  --alert-border: #7e7047;
+  --alert-bg: #363020;
+  --alert-ink: #f0d893;
+  --error-border: #b17a69;
+  --error-bg: #432923;
+  --error-ink: #ffc1b5;
+  --text-hover: #402e24;
+  --text-hover-ink: #f0ba9e;
+  --model-bg-1: #382d23;
+  --model-bg-2: #303126;
+  --model-bg-3: #3a3029;
+  --model-bg-4: #342e28;
+  --candle-ink: #d7a673;
+  --candle-light: #ddbf92;
+  --candle-shade: #a77c50;
+  --candle-border: #96784f;
+  --calculated: #352c22;
+  --calculated-ink: #dec7ad;
+  --uploader-border: #94785e;
+  --uploader-ink: #d9b58f;
+  --demo-bg: #3a2d20;
+  --demo-ink: #e8c08f;
+  --muted-row-bg: #211c18;
+  --chart-1: #e19a7e;
+  --chart-2: #d9b879;
+  --chart-3: #9cbf9f;
+  --chart-4: #b8aad1;
+  --chart-grid: #655344;
+}
+
+html {
+  color-scheme: light;
+  background: var(--canvas);
+  color: var(--ink);
+}
+html.dark {
+  color-scheme: dark;
+}
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+option {
+  background: var(--input);
+  color: var(--ink);
+}
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c0b4aa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.sidebar {
+  overflow: hidden;
+}
+.sidebar > nav {
+  flex: 1;
+  min-height: 90px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sidebar .nav-label {
+  margin-top: 24px;
+}
+.sidebar-bottom {
+  flex-shrink: 0;
+  padding-top: 14px;
+}
+.sidebar-bottom button {
+  margin-top: 10px;
+}
+.theme-toggle {
+  gap: 10px;
+}
+.login-form > .theme-toggle {
+  align-self: flex-end;
+  margin-bottom: 24px;
+}
+.developer-credit {
+  padding: 16px 24px 24px;
+  text-align: right;
+  font-size: 11px;
+}
+.developer-credit a {
+  color: var(--ink);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  opacity: 0.75;
+  text-decoration: none;
+  transition: opacity 0.18s;
+}
+.developer-credit a:hover,
+.developer-credit a:focus-visible {
+  opacity: 1;
+}
+.quote-page ~ .developer-credit {
+  padding-bottom: 125px;
+}
+.login-form .developer-credit {
+  padding: 24px 0 0;
+}
+.recharts-default-tooltip {
+  background: var(--paper) !important;
+  color: var(--ink);
+  border-color: var(--border) !important;
+}
+@media (max-width: 720px) {
+  .quote-page ~ .developer-credit {
+    padding-bottom: 180px;
+  }
+}
