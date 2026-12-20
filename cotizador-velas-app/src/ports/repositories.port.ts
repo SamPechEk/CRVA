@@ -10,6 +10,7 @@ import type {
   Backup,
   DataSet,
 } from "../domain/types";
+import type { IPublicCatalogPublisher } from "./publicCatalog.port";
 export interface IRepository<T> {
   list(): Promise<T[]>;
   save(value: T): Promise<void>;
@@ -45,6 +46,7 @@ export interface IBackupRepo {
   seed(): Promise<void>;
 }
 export interface Repositories {
+  publicCatalog: IPublicCatalogPublisher;
   settings: ISettingsRepo;
   materials: IMaterialRepo;
   models: IModelRepo;

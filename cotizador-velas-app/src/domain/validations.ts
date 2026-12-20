@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { D, sum } from "./formulas";
+import { orderWhatsappSchema } from "./publicCatalog";
 import {
   categories,
   units,
@@ -74,6 +75,9 @@ export const modelSchema = z.object({
   imagePublicId: z.string().nullable(),
   isReferenceTemplate: z.boolean(),
   isActive: z.boolean(),
+  publicCatalogVisible: z.boolean().optional(),
+  publicDescription: z.string().optional(),
+  publicSortOrder: z.number().int().optional(),
 });
 export const tierSchema = z.object({
   id,
@@ -98,6 +102,7 @@ export const settingsSchema = z.object({
   businessLogoUrl: url,
   businessLogoPublicId: z.string().nullable(),
   quoteDefaultNotes: z.string(),
+  whatsappPedidos: orderWhatsappSchema.optional(),
 });
 export const clientSchema = z.object({
   id,

@@ -22,6 +22,15 @@ import {
   fixedSchema,
 } from "../../domain/validations";
 import { D } from "../../domain/formulas";
+import {
+  readLocalPublicCatalog,
+  storeLocalPublicCatalog,
+} from "./publicCatalog.adapter";
+import {
+  projectPublicModel,
+  projectPublicConfig,
+  publicPublicationIssues,
+} from "../../domain/publicCatalogProjection";
 const key = "cotizador-velas-demo-v1";
 const read = (): DataSet => {
   const raw = localStorage.getItem(key);
@@ -32,6 +41,19 @@ const write = (v: DataSet) => {
   localStorage.setItem(key, JSON.stringify(v));
 };
 export function localRepositories(): Repositories {
+  function modelPublication(model: CandleModel) {
+    const data = read(),
+      current = readLocalPublicCatalog(),
+      updatedAt = new Date().toISOString();
+    if (!data.settings) return null;
+    const visible = model.isActive && model.publicCatalogVisible;
+    const items = current.items.filter((item) => item.modelId !== model.id);
+    if (visible)
+      items.push(
+        projectPublicModel(model, data.materials, data.settings, updatedAt),
+      );
+    return { items, config: projectPublicConfig(data.settings, updatedAt) };
+  }
   const generic = <T extends { id: string }>(
     name: "materials" | "models" | "clients" | "fixedCosts" | "pricingTiers",
     parse: (v: T) => unknown,
@@ -54,6 +76,52 @@ export function localRepositories(): Repositories {
     ),
     models = generic<CandleModel>("models", (v) => modelSchema.parse(v));
   return {
+    publicCatalog: {
+      async status() {
+        return readLocalPublicCatalog().config;
+      },
+      async publishAll() {
+        const data = read();
+        if (!data.settings)
+          throw Error("Configura los parámetros antes de publicar el catálogo");
+        const existing = new Set(
+          readLocalPublicCatalog().items.map((item) => item.modelId),
+        );
+        const updatedAt = new Date().toISOString();
+        const candidates = data.models.filter(
+          (model) =>
+            model.isActive &&
+            (model.publicCatalogVisible ?? existing.has(model.id)),
+        );
+        const skipped = candidates.flatMap((model) => {
+          const issues = publicPublicationIssues(
+            model,
+            data.materials,
+            data.settings!,
+          );
+          return issues.length ? [`${model.name}: ${issues.join(". ")}`] : [];
+        });
+        const items = candidates
+          .filter(
+            (model) =>
+              !publicPublicationIssues(model, data.materials, data.settings!)
+                .length,
+          )
+          .map((model) =>
+            projectPublicModel(
+              { ...model, publicCatalogVisible: true },
+              data.materials,
+              data.settings!,
+              updatedAt,
+            ),
+          );
+        storeLocalPublicCatalog({
+          items,
+          config: projectPublicConfig(data.settings, updatedAt),
+        });
+        return { publishedCount: items.length, updatedAt, skipped };
+      },
+    },
     settings: {
       async get() {
         return read().settings;
@@ -62,6 +130,11 @@ export function localRepositories(): Repositories {
         const d = read();
         d.settings = v;
         write(dataSchema.parse(d));
+        const current = readLocalPublicCatalog();
+        storeLocalPublicCatalog({
+          ...current,
+          config: projectPublicConfig(v, new Date().toISOString()),
+        });
       },
     },
     materials: {
@@ -84,11 +157,33 @@ export function localRepositories(): Repositories {
     },
     models: {
       ...models,
+      async list() {
+        const published = new Set(
+          readLocalPublicCatalog()
+            .items.filter((item) => item.isVisible)
+            .map((item) => item.modelId),
+        );
+        return (await models.list()).map((model) => ({
+          ...model,
+          publicCatalogVisible:
+            model.publicCatalogVisible ?? published.has(model.id),
+        }));
+      },
+      async save(model) {
+        const value = modelSchema.parse(model);
+        const publication = modelPublication(value);
+        await models.save(value);
+        if (publication) storeLocalPublicCatalog(publication);
+      },
       async deactivate(id) {
-        await models.save({
+        const model = {
           ...read().models.find((x) => x.id === id)!,
           isActive: false,
-        });
+          publicCatalogVisible: false,
+        };
+        const publication = modelPublication(model);
+        await models.save(model);
+        if (publication) storeLocalPublicCatalog(publication);
       },
       async saveMix(ms) {
         validateMix(ms);

@@ -55,6 +55,9 @@ export interface CandleModel {
   imagePublicId: string | null;
   isReferenceTemplate: boolean;
   isActive: boolean;
+  publicCatalogVisible?: boolean;
+  publicDescription?: string;
+  publicSortOrder?: number;
 }
 export interface PricingTier {
   id: string;
@@ -84,6 +87,7 @@ export interface Settings {
   businessLogoUrl: string | null;
   businessLogoPublicId: string | null;
   quoteDefaultNotes: string;
+  whatsappPedidos?: string;
 }
 export interface Client {
   id: string;

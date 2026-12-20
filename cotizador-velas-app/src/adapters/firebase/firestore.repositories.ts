@@ -38,6 +38,11 @@ import {
 } from "../../domain/validations";
 import { D } from "../../domain/formulas";
 import { firestoreBackup } from "./firestoreBackup.adapter";
+import { projectPublicConfig } from "../../domain/publicCatalogProjection";
+import {
+  firestorePublicCatalogPublisher,
+  publicModelOperation,
+} from "./publicCatalog.writer";
 export function firestoreRepositories(db: Firestore): Repositories {
   const generic = <T extends { id: string }>(
     name: string,
@@ -63,12 +68,19 @@ export function firestoreRepositories(db: Firestore): Repositories {
       return d.exists() ? (d.data() as Settings) : null;
     },
     async save(s: Settings) {
-      settingsSchema.parse(s);
+      s = settingsSchema.parse(s);
       validateTiers(await pricing.list(), s.defaultMarginPct);
-      await setDoc(doc(db, "settings", "global"), s);
+      const batch = writeBatch(db);
+      batch.set(doc(db, "settings", "global"), s);
+      batch.set(
+        doc(db, "publicCatalog", "_config"),
+        projectPublicConfig(s, new Date().toISOString()),
+      );
+      await batch.commit();
     },
   };
   const repos: Repositories = {
+    publicCatalog: null!,
     settings,
     materials: {
       ...materials,
@@ -114,19 +126,41 @@ export function firestoreRepositories(db: Firestore): Repositories {
     models: {
       ...models,
       async save(m) {
-        modelSchema.parse(m);
+        m = modelSchema.parse(m);
         const mats = await materials.list();
         for (const r of m.recipeItems)
           if (
+            m.isActive &&
             D(r.quantityPerCandle).gt(0) &&
             !mats.some((x) => x.id === r.materialId && x.isActive)
           )
             throw Error("La receta contiene un insumo inactivo");
-        await models.save(m);
+        const s = await settings.get();
+        if (m.isActive && m.publicCatalogVisible && !s)
+          throw Error("Configura los parámetros antes de publicar el modelo");
+        const updatedAt = new Date().toISOString();
+        const published = s
+          ? publicModelOperation(m, mats, s, updatedAt)
+          : null;
+        const batch = writeBatch(db);
+        batch.set(doc(db, "models", m.id), m);
+        if (published) batch.set(doc(db, "publicCatalog", m.id), published);
+        else batch.delete(doc(db, "publicCatalog", m.id));
+        if (s)
+          batch.set(
+            doc(db, "publicCatalog", "_config"),
+            projectPublicConfig(s, updatedAt),
+          );
+        await batch.commit();
       },
       async deactivate(id) {
         const m = (await models.list()).find((m) => m.id === id);
-        if (m) await models.save({ ...m, isActive: false });
+        if (m)
+          await repos.models.save({
+            ...m,
+            isActive: false,
+            publicCatalogVisible: false,
+          });
       },
       async saveMix(values) {
         validateMix(values);
@@ -219,5 +253,6 @@ export function firestoreRepositories(db: Firestore): Repositories {
     backup: null!,
   };
   repos.backup = firestoreBackup(db);
+  repos.publicCatalog = firestorePublicCatalogPublisher(db, () => repos);
   return repos;
 }
