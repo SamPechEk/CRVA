@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   render,
   screen,
@@ -162,13 +163,13 @@ it("compone portada y contraportada con datos públicos, fecha real y referencia
   const first = () =>
     within(container.querySelector("article.model-card") as HTMLElement);
   expect(first().getByLabelText("Ficha 01")).toBeDefined();
-  expect(first().getByText(`Ref. ${data.items[1].modelId}`)).toBeDefined();
+  expect(first().getByText(`Ref. ${data.items[1].code}`)).toBeDefined();
   fireEvent.change(screen.getByLabelText("Ordenar"), {
     target: { value: "price-down" },
   });
   expect(first().getByRole("heading").textContent).toBe(data.items[0].name);
   expect(first().getByLabelText("Ficha 01")).toBeDefined();
-  expect(first().getByText(`Ref. ${data.items[0].modelId}`)).toBeDefined();
+  expect(first().getByText(`Ref. ${data.items[0].code}`)).toBeDefined();
   fireEvent.change(screen.getByLabelText("Buscar por nombre"), {
     target: { value: "chica" },
   });
@@ -213,3 +214,66 @@ it("conserva el tema, el contacto válido y los enlaces de pedido; no inventa fe
   expect(screen.queryByText(/WhatsApp de pedidos/)).toBeNull();
   expect(screen.queryByRole("link", { name: "Pedir por WhatsApp" })).toBeNull();
 });
+
+it("muestra el código y nunca el UUID; conserva documentos antiguos sin referencia y una sola portada", async () => {
+  const data = payload();
+  // Identificador de un modelo existente: nunca debe imprimirse en la ficha.
+  const uuid = "487d8cd0-d0c7-493c-ae8a-20eff872f377";
+  data.items[0].modelId = uuid;
+  const legacy = { ...data.items[1] };
+  delete legacy.code;
+  data.items[1] = legacy;
+  load.mockResolvedValue(data);
+  const { container } = mount();
+  await screen.findByRole("heading", { name: data.items[0].name });
+  const cards = container.querySelectorAll("article.model-card");
+  expect(
+    within(cards[1] as HTMLElement).getByText(`Ref. ${data.items[0].code}`),
+  ).toBeDefined();
+  expect(within(cards[0] as HTMLElement).queryByText(/^Ref\./)).toBeNull();
+  expect(container.textContent).not.toContain(uuid);
+  expect(container.querySelector(".public-catalog-header")).toBeNull();
+  expect(container.querySelectorAll(".public-catalog-cover")).toHaveLength(1);
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  expect(
+    within(screen.getByRole("region", { name: "Velas artesanales" })).getByRole(
+      "button",
+      { name: "Modo oscuro" },
+    ),
+  ).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Modo oscuro" }));
+  expect(screen.getAllByRole("button", { name: "Modo claro" })).toHaveLength(1);
+});
+
+it.each(["light", "dark"])(
+  "eleva el contraste de los textos secundarios públicos en modo %s",
+  (theme) => {
+    const publicCSS = readFileSync("src/publicCatalog.css", "utf8");
+    const themeCSS = readFileSync("src/theme/theme.css", "utf8");
+    const publicBlock = publicCSS.match(
+      theme === "dark"
+        ? /\.dark \.public-catalog\s*\{([^}]+)\}/
+        : /(?:^|\n)\.public-catalog\s*\{([^}]+)\}/,
+    )![1];
+    const themeBlock = themeCSS.match(
+      theme === "dark" ? /:root\.dark\s*\{([^}]+)\}/ : /:root\s*\{([^}]+)\}/,
+    )![1];
+    const secondary = publicBlock.match(/--muted:\s*(#[a-f\d]{6})/i)![1];
+    const luminance = (hex: string) => {
+      const rgb = hex
+        .match(/[a-f\d]{2}/gi)!
+        .map((v) => parseInt(v, 16) / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+    };
+    for (const surface of ["paper", "canvas"]) {
+      const background = themeBlock.match(
+        new RegExp(`--${surface}:\\s*(#[a-f\\d]{6})`, "i"),
+      )![1];
+      const values = [luminance(secondary), luminance(background)].sort(
+        (a, b) => a - b,
+      );
+      expect((values[1] + 0.05) / (values[0] + 0.05)).toBeGreaterThanOrEqual(7);
+    }
+  },
+);

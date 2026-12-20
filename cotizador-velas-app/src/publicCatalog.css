@@ -1,4 +1,8 @@
+.dark .public-catalog {
+  --muted: #d2c4b7;
+}
 .public-catalog {
+  --muted: #574b42;
   min-height: 100dvh;
   color: var(--ink);
   background: var(--canvas);
@@ -22,32 +26,6 @@
 .public-catalog-skip:focus {
   transform: translateY(0);
 }
-.public-catalog-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 64px;
-  padding: 8px max(24px, calc((100vw - 1392px) / 2));
-  background: var(--paper);
-  border-bottom: 1px solid var(--border);
-}
-.public-catalog-brand {
-  color: var(--ink);
-  text-decoration: none;
-  font:
-    1.05rem Georgia,
-    serif;
-  min-width: 0;
-  max-width: 54%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.public-catalog-running-title,
 .public-catalog-kicker,
 .public-catalog-index-label,
 .public-catalog-filters .field > span:first-child,
@@ -59,7 +37,7 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.public-catalog-header .theme-toggle {
+.public-catalog-cover .theme-toggle {
   flex-shrink: 0;
   padding: 10px;
   font-size: 0.75rem;
@@ -81,7 +59,7 @@
   border-bottom: 3px double var(--border);
 }
 .public-catalog-cover .public-catalog-kicker {
-  margin: 0 0 28px;
+  margin: 0;
   color: var(--accent);
   letter-spacing: 0.28em;
 }
@@ -354,16 +332,9 @@
     grid-template-columns: minmax(0, 1fr) minmax(160px, 210px);
     gap: 16px;
   }
-  .public-catalog-running-title {
-    display: none;
-  }
 }
 @media (max-width: 599px) {
-  .public-catalog-header {
-    padding: 8px 16px;
-    gap: 12px;
-  }
-  .public-catalog-header .theme-toggle {
+  .public-catalog-cover .theme-toggle {
     font-size: 0;
     min-width: 44px;
   }
@@ -403,11 +374,12 @@
   }
 }
 @media print {
-  .public-catalog {
+  .public-catalog,
+  .dark .public-catalog {
     --canvas: #fff;
     --paper: #fff;
     --ink: #302b27;
-    --muted: #70665d;
+    --muted: #574b42;
     --accent: #97482f;
     --border: #d5cbc0;
     --soft: #f7f3ed;
@@ -420,7 +392,6 @@
   }
   .public-catalog
     :is(
-      .public-catalog-header,
       .public-catalog-skip,
       .public-catalog-filters,
       .public-catalog-order,
@@ -514,4 +485,11 @@
 }
 .public-catalog-toolbar {
   margin-bottom: 22px;
+}
+.public-catalog-cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
 }

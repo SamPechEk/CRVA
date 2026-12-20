@@ -59,7 +59,7 @@ Esta entrega cambia únicamente la presentación de `/catalogo`. `PublicCatalogP
 
 Los únicos archivos funcionales modificados son `src/pages/PublicCatalogPage.tsx` y `src/publicCatalog.css`. Se amplían las pruebas en `src/pages/PublicCatalogPage.test.tsx` y se actualiza este informe. No se modifican reglas, contratos, lectores, publicadores, fórmulas, repositorios, datos, configuración de Hosting ni páginas internas. Se compararon las declaraciones de los cinco selectores de controles internos que comparten el archivo CSS: permanecen idénticas. Todos los selectores nuevos quedan limitados a clases públicas.
 
-`publicCatalog` no contiene un campo de código interno. La ficha muestra **Ref. + modelId** tal como llega en el documento público; no consulta `models` ni deduce códigos a partir del nombre. La numeración 01, 02… es editorial y sigue el orden mostrado tras buscar u ordenar. La fecha usa exclusivamente `_config.updatedAt`, en mes y año, sin inventar temporada. El teléfono y la fecha se omiten cuando no existen; las descripciones vacías siguen vacías.
+La numeración 01, 02… es editorial y sigue el orden mostrado tras buscar u ordenar. La referencia usa ahora **Ref. + code**, copiado del código real al publicar; nunca muestra `modelId` ni consulta `models` desde el navegador público. Las publicaciones antiguas sin `code` no muestran referencia hasta actualizarse. La fecha usa exclusivamente `_config.updatedAt`, en mes y año, sin inventar temporada. El teléfono y la fecha se omiten cuando no existen; las descripciones vacías siguen vacías.
 
 | Criterio | Verificación |
 | --- | --- |
@@ -75,3 +75,16 @@ Los únicos archivos funcionales modificados son `src/pages/PublicCatalogPage.ts
 El control del navegador volvió a fallar al iniciar con `trusted Node process exited unexpectedly; kernel reset`. Por ello las pruebas de estructura e interacción no se presentan como una revisión visual real ni como certificación de paginado físico. La numeración por bloque es editorial; el número de hojas físicas depende del papel, contenido y ajustes de impresión.
 
 Se publicó únicamente Hosting. Se compararon los documentos públicos visibles y `_config` antes y después: permanecieron idénticos. `/catalogo`, `/modelos` y `/` respondieron HTTP 200 con el HTML de `dist/` y `Cache-Control: no-cache`; los recursos iniciales JS/CSS coincidieron byte a byte y conservaron la caché larga con `immutable`. La evidencia está en `.firebase/catalog-editorial-verification.json`, excluida de Git.
+
+## Corrección de referencia, portada y contraste
+
+Se atendieron los puntos 1 y 3. El punto 2 sobre WhatsApp fue retirado expresamente: no se modifica su validación, configuración ni reglas y no se cambia `_config`.
+
+| Punto | Cambios y evidencia |
+| --- | --- |
+| Referencia real | `src/domain/publicCatalog.ts` admite `code` opcional y `publicCatalogProjection.ts` lo copia de `model.code` tanto al guardar como al actualizar el catálogo. `PublicCatalogPage.tsx` sólo muestra referencia cuando hay código; nunca usa el UUID como texto. |
+| Compatibilidad y reglas | `firestore.rules` agrega únicamente `code` a la lista de campos de modelos públicos y valida que sea string si existe. Los campos obligatorios previos y el resto de reglas permanecen iguales. Las pruebas del dominio y del emulador aceptan documentos antiguos sin código y rechazan códigos de otro tipo; también verifican la sincronización al guardar y actualizar. |
+| Cabecera única | Se elimina la barra superior con el nombre repetido. El único selector de tema queda dentro de la portada. La prueba de interfaz verifica una portada, un título principal y un selector que sigue cambiando a modo oscuro. La contraportada conserva su función de cierre del folleto. |
+| Contraste | `src/publicCatalog.css` refuerza únicamente el secundario público: `#574B42` en claro y `#D2C4B7` en oscuro. Las pruebas miden al menos **7:1** contra papel y lienzo de ambos temas, por encima del mínimo AA de 4.5:1. Metadatos, presentación, descripción y referencia heredan estos valores. Impresión conserva el secundario oscuro sobre blanco incluso si se parte del modo oscuro. Los tokens del panel interno no cambian. |
+
+Pruebas actualizadas: `src/domain/publicCatalog.test.ts`, `src/adapters/local/publicCatalog.test.ts`, `src/adapters/firebase/rules.emulator.test.ts` y `src/pages/PublicCatalogPage.test.tsx`. La documentación operativa se actualiza en `cotizador-velas-app/README.md` y este informe. `npm test`: **105 aprobadas**, cuatro del emulador omitidas en esa ejecución. `npm run test:rules`: **cuatro aprobadas**. `npm run build`: aprobado, incluida la auditoría de aislamiento público. La verificación de cabecera, código, ausencia de UUID y tema se realizó con pruebas locales de interfaz; no se presenta como una revisión visual manual en Chrome.

@@ -85,24 +85,15 @@ export default function PublicCatalogPage() {
       <a className="public-catalog-skip" href="#catalogo-fichas">
         Ir a las velas
       </a>
-      <header
-        className="public-catalog-header"
-        aria-label="Cabecera del catálogo"
-      >
-        <a className="public-catalog-brand" href="/catalogo">
-          {business}
-        </a>
-        <span className="public-catalog-running-title" aria-hidden="true">
-          Catálogo de velas
-        </span>
-        <ThemeToggle />
-      </header>
       <main className="public-catalog-main">
         <section
           className="public-catalog-cover"
           aria-labelledby="catalogo-titulo"
         >
-          <p className="public-catalog-kicker">Catálogo de velas</p>
+          <div className="public-catalog-cover-top">
+            <p className="public-catalog-kicker">Catálogo de velas</p>
+            <ThemeToggle />
+          </div>
           {logo && !logoFailed ? (
             <img
               className="public-catalog-logo"
@@ -227,7 +218,7 @@ export default function PublicCatalogPage() {
                             >
                               {number(pageIndex * 8 + itemIndex + 1)}
                             </span>
-                            <span>Ref. {item.modelId}</span>
+                            {item.code?.trim() && <span>Ref. {item.code}</span>}
                           </div>
                           <h2>{item.name}</h2>
                           <p>{item.presentation}</p>

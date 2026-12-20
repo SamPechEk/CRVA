@@ -143,7 +143,7 @@ En **Parámetros → WhatsApp de pedidos (opcional)** introduce únicamente díg
 
 ### Privacidad, reglas y Spark
 
-`publicCatalog/{modelId}` sólo admite `modelId`, `name`, `presentation`, `description`, `imageUrl`, `retailPrice`, `isVisible`, `sortOrder`, `updatedAt`. `_config` es un tipo distinto y sólo admite `businessName`, `businessLogoUrl`, `whatsappPedidos`, `updatedAt`. Las reglas usan `hasOnly` y `hasAll`, validan tipos, precio positivo y fechas, y sólo permiten escribir a operadoras verificadas y autorizadas.
+`publicCatalog/{modelId}` sólo admite `modelId`, `code`, `name`, `presentation`, `description`, `imageUrl`, `retailPrice`, `isVisible`, `sortOrder`, `updatedAt`. `code` se copia del código real del modelo al guardar/publicar o actualizar el catálogo. Es opcional para leer publicaciones anteriores: sin código, la ficha no muestra referencia; nunca se imprime el identificador interno. `_config` es un tipo distinto y sólo admite `businessName`, `businessLogoUrl`, `whatsappPedidos`, `updatedAt`. Las reglas usan `hasOnly` y `hasAll`, validan tipos, precio positivo y fechas, y sólo permiten escribir a operadoras verificadas y autorizadas.
 
 Un visitante sólo puede leer modelos con `isVisible == true` y `_config`. No puede consultar documentos ocultos directamente ni listar la colección sin el filtro de visibilidad; tampoco puede escribir. Las reglas de las colecciones privadas conservan su protección anterior. Ocultar elimina el documento público; las pruebas también cubren documentos ocultos con `isVisible == false`.
 
