@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Plus, Flame, Copy } from "lucide-react";
+import { Plus, Copy } from "lucide-react";
+import { CandleMedia } from "../components/common/CandleMedia";
 import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
 import {
   calculateModel,
@@ -75,21 +76,7 @@ export default function CatalogoPage() {
           );
           return (
             <article key={m.id} className="model-card">
-              <div className="model-image">
-                {m.imageUrl ? (
-                  <img
-                    src={services.media.getOptimizedUrl(m.imageUrl)}
-                    alt={m.name}
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="candle-illustration">
-                    <Flame size={48} />
-                    <span />
-                  </div>
-                )}
-                <span className="badge">{m.code}</span>
-              </div>
+              <CandleMedia src={m.imageUrl ? services.media.getOptimizedUrl(m.imageUrl) : null} name={m.name} code={m.code}/>
               <div className="model-card-body">
                 {m.isReferenceTemplate && (
                   <span className="badge reference">Referencia editable</span>
