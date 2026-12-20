@@ -120,3 +120,48 @@ El selector **Modo oscuro / Modo claro** está en la barra lateral y en el acces
 Las compras usan precios/presentaciones actuales del catálogo. Los nuevos ítems de cotización incluyen `productionSnapshot` opcional (receta, lote, código y unidades) dentro de la misma escritura existente; las cotizaciones anteriores se leen desde sus dosis congeladas con un aviso sobre el lote estimado. No se migran ni alteran snapshots, reglas o índices. Los cambios de unidad compatibles se convierten explícitamente al calcular compras.
 
 La planeación, existencias y firmas del carrito usan el puerto `BrowserStorage` y su adaptador local (`velas_shopping_list_state_v1`); no hay colección de compras, listeners, Functions ni escrituras a Firestore por calcular. El borrador y la transferencia se conservan en `sessionStorage`. El importador reutiliza `useQuotes` y su caché de cinco minutos; lee páginas de 25 sólo por acción de la usuaria. **Seleccionar todas las aceptadas** solicita esas páginas de forma secuencial y permite detenerse. Copiar produce una lista interna con costos de compra; la impresión usa fondo claro y casillas vacías. El manual explica la operación y las limitaciones.
+
+## Catálogo público para clientes
+
+La ruta **`/catalogo`** se abre sin sesión y fuera del panel interno. Muestra únicamente la proyección publicada: foto, nombre, presentación, descripción escrita por la operadora y precio de menudeo en MXN. El buscador y el orden por precio funcionan en el navegador, sin consultas adicionales. El orden inicial es `sortOrder` y después nombre. No se generan descripciones comerciales.
+
+### Publicar y ordenar modelos
+
+1. Entra al panel → **Modelos** → **Editar receta** → **Datos y foto**. Completa presentación y fotografía real; revisa receta y lote para obtener un precio de menudeo mayor que **$0.00**. El interruptor explica los datos que faltan y bloquea la publicación si el modelo está incompleto.
+2. Captura **Descripción para clientes (opcional)**, si la necesitas, y **Orden en catálogo público** (número entero; los menores se muestran primero).
+3. Activa **Visible en catálogo público** y pulsa **Guardar modelo**. También puedes activar el interruptor de la tarjeta cuando cumpla las guardas. Los modelos nuevos y las copias empiezan ocultos; los existentes sin preferencia pública también permanecen ocultos en producción.
+4. **Ver catálogo público** abre la ruta del cliente. **Ocultar** o **Desactivar** elimina el documento de ese modelo en `publicCatalog`; el modelo interno conserva la política de desactivación existente. No se publica automáticamente ningún modelo de prueba.
+5. Después de cambiar compras, recetas, margen inicial o IVA inicial, pulsa **Actualizar catálogo público**. Recalcula los modelos visibles usando datos actuales del repositorio y muestra la última actualización. Los incompletos o cuyo precio pasó a cero se retiran de la proyección y se enumeran en un aviso.
+
+El precio publicado es `calculateModel(..., settings.defaultMarginPct, settings.defaultIvaPct).final`, con hasta seis decimales almacenados y dos visibles, igual al precio final de menudeo del panel. Se conserva la fórmula `costo / (1 − margen)`; el IVA inicial se aplica después. No se modifican cotizaciones pasadas ni se añaden impuestos o tarifas inventadas.
+
+### WhatsApp de pedidos e identidad
+
+En **Parámetros → WhatsApp de pedidos (opcional)** introduce únicamente dígitos y código de país, de 8 a 15 dígitos, sin `+`, espacios ni guiones. Para México: código `52` seguido del número de diez dígitos. Un valor inválido bloquea **Guardar parámetros** y muestra el aviso. Vacío significa catálogo sin botones de pedido. Al guardar se copian solamente nombre comercial, logo, teléfono y fecha a `publicCatalog/_config`.
+
+**Pedir por WhatsApp** abre `wa.me` con el texto solicitado y el precio mostrado; no envía mensajes automáticamente. El lector y el enlace descartan teléfonos mal formados. La descripción vacía se muestra vacía. El título, la descripción meta y Open Graph usan el nombre configurado; es SEO básico de una SPA, sin renderizado en servidor ni librerías nuevas.
+
+### Privacidad, reglas y Spark
+
+`publicCatalog/{modelId}` sólo admite `modelId`, `name`, `presentation`, `description`, `imageUrl`, `retailPrice`, `isVisible`, `sortOrder`, `updatedAt`. `_config` es un tipo distinto y sólo admite `businessName`, `businessLogoUrl`, `whatsappPedidos`, `updatedAt`. Las reglas usan `hasOnly` y `hasAll`, validan tipos, precio positivo y fechas, y sólo permiten escribir a operadoras verificadas y autorizadas.
+
+Un visitante sólo puede leer modelos con `isVisible == true` y `_config`. No puede consultar documentos ocultos directamente ni listar la colección sin el filtro de visibilidad; tampoco puede escribir. Las reglas de las colecciones privadas conservan su protección anterior. Ocultar elimina el documento público; las pruebas también cubren documentos ocultos con `isVisible == false`.
+
+La entrada pública no monta `useAuth`, `AppShell` ni el contenedor de repositorios internos. Usa una instancia Firebase independiente, sin Auth y sin la caché persistente del panel. Hace una consulta de visibles y una lectura de `_config`; no consulta `models`, `materials`, `pricingTiers`, `fixedCosts`, `clients`, `quotes` ni `settings`. TanStack conserva el resultado cinco minutos; no hay listeners, Functions, backend nuevo ni Firebase Storage. La ocultación impide nuevas lecturas, aunque no puede retirar datos públicos previamente descargados.
+
+Guardar un modelo sincroniza modelo privado, proyección pública y configuración en el mismo lote. Guardar parámetros sincroniza parámetros y configuración juntos. La actualización completa usa lotes de hasta 400 operaciones de producto y confirma la fecha al terminar; para catálogos grandes no es una transacción global, y si falla debe repetirse. La publicación derivada no está en el respaldo JSON: después de restaurar pulsa **Actualizar catálogo público**.
+
+### Modo local y verificación
+
+Sin Firebase, o en modo local, el visitante sólo lee una clave local de DTO públicos (`velas_public_catalog_v1`) o la proyección segura generada en `src/generated/publicCatalogDemo.json`. Nunca lee la base interna local y no escribe al visitar la página. Esa proyección se calcula durante el desarrollo/compilación con la semilla y las fórmulas reales. **La semilla original no tiene fotos: con las guardas nuevas el catálogo de demostración empieza vacío**, hasta que completes un modelo con foto real y lo publiques desde el panel local. No se agregan imágenes ni precios ficticios para evitar este requisito.
+
+```sh
+npm run catalog:generate # regenerar DTO de demostración si cambia la semilla
+npm run catalog:check    # comprobar su correspondencia con el dominio
+npm test
+npm run test:rules
+npm run build
+npx firebase deploy --only firestore:rules,hosting --project crva-dcb50
+```
+
+La compilación verifica que los módulos descargados por el catálogo público no incluyan la semilla privada, fórmulas de costo, inicialización de Auth ni repositorios privados. El informe local `dist/.audit/public-boundary.json` queda excluido del Hosting. Los detalles de validación y el límite de la revisión visual están en [`docs/CATALOGO_PUBLICO_VALIDACION.md`](../docs/CATALOGO_PUBLICO_VALIDACION.md).

@@ -45,3 +45,13 @@ Implementada `/compras`, con entrada en la sidebar, traslado del borrador desde 
 Los estilos de compras usan los tokens existentes: escritorio en dos columnas y cuatro KPI; móvil en tarjetas por material; impresión clara con casillas vacías y sin sidebar, acciones, costos de producción ni firma. La guía web/Markdown incorpora el noveno módulo y la rama de compras en el primer diagrama. La revisión visual en Chrome y de la vista previa de impresión se realiza separadamente de estas pruebas de interfaz; las pruebas con jsdom no validan la geometría real del navegador.
 
 Compilación de producción aprobada, sin errores TypeScript ni advertencias de Vite; comprobación del manual sincronizado aprobada. Se publicó únicamente Firebase Hosting en `crva-dcb50`; `/compras` respondió HTTP 200 y el HTML servido coincidió con `dist/index.html`.
+
+### Catálogo público y tarjetas con fotografía
+
+Se incorporó `/catalogo` fuera del acceso y del contenedor privado. Los documentos públicos usan una lista explícita de campos; las reglas sólo permiten lectura anónima de modelos visibles y de `_config`. Ocultar o desactivar elimina la proyección. La publicación exige foto, presentación y precio mayor que $0.00; el teléfono de pedidos se valida antes de guardar. No se modificaron fórmulas de precios ni se activaron modelos de producción automáticamente.
+
+`npm test`: **99 aprobadas y cuatro pruebas de emulador omitidas**. `npm run test:rules`: **cuatro aprobadas**, incluidas lectura anónima, rechazo de ocultos y datos privados, validación de campos y sincronización real del adaptador Firebase. `npm run build`: aprobado, incluida la auditoría que impide cargar módulos privados en la entrada pública y la sincronización del manual/demostración.
+
+La foto comparte un contenedor acotado e independiente del cuerpo de la tarjeta. La prueba de renderizado verifica nombre, presentación, costos, precio y acciones con una foto real existente y sin ella. La revisión visual en escritorio/móvil sigue pendiente porque el control del navegador no pudo iniciar (`CreateProcessWithLogonW failed: 3`); jsdom no comprueba geometría. El informe por criterio y los archivos principales están en [CATALOGO_PUBLICO_VALIDACION.md](../docs/CATALOGO_PUBLICO_VALIDACION.md).
+
+Hosting y las reglas del catálogo se publicaron en `crva-dcb50`. `/catalogo` respondió HTTP 200 con HTML y recursos iniciales idénticos a `dist/`. Las consultas anónimas directas confirmaron 403 para datos privados, modelos públicos no publicados, consulta de ocultos y listado público sin filtro. La consulta de visibles respondió 200 con cero productos: ningún modelo se activó automáticamente. `_config` aún no existe y se crea al guardar Parámetros o publicar desde Modelos.

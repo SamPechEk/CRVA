@@ -65,6 +65,16 @@ export const manualModules: ManualSection[] = [
       p(
         "Subir imagen admite JPG/PNG/WebP hasta 5 MB desde la app. Cloudinary aloja el archivo. Quitar o reemplazar la referencia no borra la imagen remota; el administrador puede limpiar imágenes huérfanas en Cloudinary. VEL-03 y VEL-04 están marcados Referencia editable: adapta receta y lote a tu producción.",
       ),
+      callout(
+        "Publicar para clientes",
+        "Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Activa Visible en catálogo público y guarda. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.",
+      ),
+      p(
+        "El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de menudeo con el margen y el IVA iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.",
+      ),
+      p(
+        "El visitante sólo consulta la colección separada publicCatalog y no puede leer modelos ocultos, recetas, insumos, márgenes, clientes ni cotizaciones. La página permite buscar por nombre y ordenar por precio. Pedir por WhatsApp aparece sólo si configuraste un número válido en Parámetros; abre el mensaje preparado y la persona decide enviarlo. La descripción vacía se conserva vacía.",
+      ),
     ],
   ),
   moduleSection(
@@ -286,10 +296,11 @@ export const manualModules: ManualSection[] = [
     "parametros",
     "4.9. Parámetros — Identidad, cálculo y respaldo",
     "Define identidad comercial, condiciones iniciales y copias de seguridad.",
-    "Nombre comercial (opcional), logo, Notas por defecto de la cotización, Margen inicial, IVA inicial, Gotas por ml y Máx. gotas / 100 g de cera.",
+    "Nombre comercial (opcional), logo, WhatsApp de pedidos (opcional), Notas por defecto de la cotización, Margen inicial, IVA inicial, Gotas por ml y Máx. gotas / 100 g de cera.",
     "Condiciones iniciales de nuevas propuestas, dosis sugerida de esencia y validación de respaldos antes de restaurar.",
     [
       "Completa Identidad del negocio. Subir imagen permite un logo; Quitar logo retira su referencia.",
+      "WhatsApp de pedidos usa sólo dígitos con código de país, de 8 a 15 dígitos, sin + ni espacios. Si es inválido, Guardar parámetros se bloquea con un aviso. Déjalo vacío para ocultar el botón de pedidos. Al guardar se copian únicamente nombre comercial, logo, WhatsApp y fecha a la configuración pública; las notas para cotizaciones siguen siendo internas.",
       "Elige Margen inicial (10% a 70%, de cinco en cinco) e IVA inicial (0%, 8% o 16%). Aquí no se editan esas listas: los niveles comerciales se ajustan en Mayoreo y equilibrio.",
       "Revisa Gotas por ml y Máx. gotas / 100 g de cera. Gotas por ml debe ser mayor a cero. Pulsa Guardar parámetros; el margen base debe seguir siendo compatible con los márgenes por volumen.",
       "Pulsa Descargar respaldo para el JSON completo y guárdalo de forma privada.",
@@ -303,7 +314,7 @@ export const manualModules: ManualSection[] = [
         "Actualiza registros por identificador, añade faltantes y conserva los documentos ausentes del archivo. No vacía el sistema ni cambia snapshots existentes: cualquier conflicto detiene la restauración. Firebase escribe por lotes, no en una operación global. Evita ediciones simultáneas y conserva el archivo para repetirlo si se interrumpe.",
       ),
       p(
-        "El respaldo no incluye archivos binarios de fotos, cuentas de acceso, permisos de Firebase, tema ni la planeación local de Lista de compras. Las imágenes siguen dependiendo de Cloudinary; cuentas y permisos se administran por separado.",
+        "El respaldo no incluye archivos binarios de fotos, cuentas de acceso, permisos de Firebase, tema, la planeación local de Lista de compras ni los documentos derivados de publicCatalog. Las imágenes siguen dependiendo de Cloudinary; cuentas y permisos se administran por separado. Después de restaurar, pulsa Actualizar catálogo público para aplicar la visibilidad y precios recuperados.",
       ),
       p(
         "Cargar datos iniciales del Excel (v4) sólo sirve en un espacio vacío. Si ya hay información muestra Los datos iniciales ya existen. No se sobrescribió información. No es un botón para reiniciar el catálogo.",
