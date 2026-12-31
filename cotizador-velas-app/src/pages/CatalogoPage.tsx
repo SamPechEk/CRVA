@@ -1,32 +1,41 @@
-import { calculateSaleModel } from "../domain/finalPrice";
-import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Copy, RefreshCw, ExternalLink } from "lucide-react";
-import { CandleMedia } from "../components/common/CandleMedia";
-import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
 import {
-  calculateModel,
+  ChevronDown,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useState } from "react";
+import { IconAction } from "../components/common/IconAction";
+import {
+  Alert,
+  Field,
+  ImageUploader,
+  Modal,
+  NumberInput,
+  Table,
+  useAction,
+} from "../components/common/UI";
+import { CompactModelCard } from "../components/models/CompactModelCard";
+import { calculateSaleModel } from "../domain/finalPrice";
+import {
   batch,
-  suggestedDose,
+  calculateModel,
+  controlled,
   D,
   money,
   pct,
+  suggestedDose,
   sum,
-  controlled,
 } from "../domain/formulas";
-import { modelSchema } from "../domain/validations";
 import { publicPublicationIssues } from "../domain/publicCatalogProjection";
 import type { CandleModel, Material, Settings } from "../domain/types";
+import { modelSchema } from "../domain/validations";
+import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
 import { services } from "../services/container";
-import {
-  Field,
-  NumberInput,
-  Table,
-  Modal,
-  ImageUploader,
-  Alert,
-  useAction,
-} from "../components/common/UI";
 export default function CatalogoPage() {
   const cache = useQueryClient();
   const publication = useQuery({
@@ -75,44 +84,35 @@ export default function CatalogoPage() {
           <h1>Tu catálogo de velas.</h1>
           <p>Recetas, lotes y presentaciones en un solo lugar.</p>
         </div>
-        <button onClick={create}>
+        <IconAction label="Nuevo modelo" className="primary" onClick={create}>
           <Plus size={18} />
-          Nuevo modelo
-        </button>
+        </IconAction>
       </div>
       {a.feedback}
       <section
-        className="panel public-catalog-toolbar"
+        className="panel public-catalog-toolbar catalog-public-bar"
         aria-label="Publicación del catálogo"
       >
-        <div className="section-heading">
-          <div>
-            <h2>Catálogo público</h2>
-            <p>
-              Última actualización:{" "}
-              {publication.data?.updatedAt
-                ? new Date(publication.data.updatedAt).toLocaleString("es-MX")
-                : "Sin publicación registrada"}
-            </p>
-          </div>
-          <a
-            className="button secondary"
-            href="/catalogo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ExternalLink size={16} />
-            Ver catálogo público
-          </a>
-        </div>
-        <p>
-          Si cambias insumos, lotes, margen o IVA inicial, actualiza los precios
-          públicos. Sólo se publican los modelos que marques como visibles.
-        </p>
-        {publication.error && <Alert error>{publication.error.message}</Alert>}
+        <h2>Catálogo público</h2>
+        <small>
+          Última actualización:{" "}
+          {publication.data?.updatedAt
+            ? new Date(publication.data.updatedAt).toLocaleString("es-MX")
+            : "Sin publicación registrada"}
+        </small>
+        <a
+          className="button secondary"
+          href="/catalogo"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ExternalLink size={16} />
+          Ver catálogo público
+        </a>
         <button
           className="secondary"
           disabled={a.busy}
+          title="Republica los modelos visibles con sus precios actuales después de cambiar insumos o parámetros"
           onClick={() =>
             a.run(async () => {
               const result = await services.repos!.publicCatalog.publishAll();
@@ -128,163 +128,91 @@ export default function CatalogoPage() {
           <RefreshCw size={17} />
           Actualizar catálogo público
         </button>
-        {skipped.length > 0 && (
-          <Alert error>
-            Se retiraron o no se publicaron estos modelos hasta completar sus
-            datos:
-            <ul>
-              {skipped.map((message) => (
-                <li key={message}>{message}</li>
-              ))}
-            </ul>
-          </Alert>
-        )}
       </section>
-      <div className="model-cards">
-        {models.map((m) => {
-          const publicationIssues = publicPublicationIssues(
-            m,
-            data!.materials,
-            s,
-          );
-          const c = calculateSaleModel(m, data!.materials, s);
-          return (
-            <article key={m.id} className="model-card">
-              <CandleMedia
-                src={
-                  m.imageUrl ? services.media.getOptimizedUrl(m.imageUrl) : null
-                }
-                name={m.name}
-                code={m.code}
-              />
-              <div className="model-card-body">
-                {m.isReferenceTemplate && (
-                  <span className="badge reference">Referencia editable</span>
-                )}
-                <h2>{m.name.replace(m.code + " ", "")}</h2>
-                <p>{m.presentation}</p>
-                <div className="model-prices" style={{ flexWrap: "wrap" }}>
-                  <span>
-                    Costo <b>{money(c.cost)}</b>
-                  </span>
-                  <span>
-                    Precio calculado <b>{money(c.calculatedPrice)}</b>
-                  </span>
-                  <span>
-                    Precio final <b>{money(c.final)}</b>
-                  </span>
-                </div>
-                <span className="badge">
-                  {c.priceIsCustom ? "Personalizado" : "Automático"}
-                </span>
-                {c.priceIsCustom && <small>{priceComparison(c)}</small>}
-                <div className="actions">
-                  <button
-                    className="secondary"
-                    onClick={() => setEdit(structuredClone(m))}
-                  >
-                    Editar receta
-                  </button>
-                  <button
-                    className="icon-button"
-                    aria-label={"Duplicar " + m.name}
-                    onClick={() => {
-                      const id = crypto.randomUUID();
-                      setEdit({
-                        ...structuredClone(m),
-                        id,
-                        code: "",
-                        name: m.name + " (copia)",
-                        salesMixPct: "0",
-                        publicCatalogVisible: false,
-                        recipeItems: m.recipeItems.map((r) => ({
-                          ...r,
-                          modelId: id,
-                        })),
-                      });
-                    }}
-                  >
-                    <Copy size={18} />
-                  </button>
-                  <button
-                    className="text-button danger"
-                    disabled={a.busy}
-                    onClick={() => {
-                      if (
-                        confirm(
-                          "¿Desactivar " +
-                            m.name +
-                            "? Revisa después la mezcla de ventas.",
-                        )
-                      )
-                        void a.run(async () => {
-                          await services.repos!.models.deactivate(m.id);
-                          await refresh();
-                          await cache.invalidateQueries({
-                            queryKey: ["public-catalog-status"],
-                          });
-                          await cache.invalidateQueries({
-                            queryKey: ["public-catalog"],
-                          });
-                        });
-                    }}
-                  >
-                    Desactivar
-                  </button>
-                </div>
-                <div className="public-publication">
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      aria-label={"Visible en catálogo público · " + m.name}
-                      checked={!!m.publicCatalogVisible}
-                      disabled={
-                        a.busy ||
-                        (!m.publicCatalogVisible &&
-                          publicationIssues.length > 0)
-                      }
-                      onChange={(event) => {
-                        const publicCatalogVisible = event.target.checked;
-                        void a.run(
-                          async () => {
-                            await services.repos!.models.save({
-                              ...m,
-                              publicCatalogVisible,
-                            });
-                            await refresh();
-                            await cache.invalidateQueries({
-                              queryKey: ["public-catalog-status"],
-                            });
-                            await cache.invalidateQueries({
-                              queryKey: ["public-catalog"],
-                            });
-                          },
-                          publicCatalogVisible
-                            ? "Modelo publicado"
-                            : "Modelo oculto en el catálogo público",
-                        );
-                      }}
-                    />
-                    Visible en catálogo público
-                  </label>
-                  {publicationIssues.length > 0 && (
-                    <small>
-                      Para publicar: {publicationIssues.join(". ")}.
-                    </small>
-                  )}
-                  <small>
-                    Orden: {m.publicSortOrder ?? 0}. Descripción, orden y foto
-                    en Editar receta → Datos y foto.
-                  </small>
-                </div>
-              </div>
-            </article>
-          );
-        })}
+      {publication.error && <Alert error>{publication.error.message}</Alert>}
+      {skipped.length > 0 && (
+        <Alert error>
+          Se retiraron o no se publicaron estos modelos hasta completar sus
+          datos:
+          <ul>
+            {skipped.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+      <div className="model-cards compact-model-cards">
+        {models.map((m) => (
+          <CompactModelCard
+            key={m.id}
+            model={m}
+            materials={data!.materials}
+            settings={s}
+            imageUrl={
+              m.imageUrl ? services.media.getOptimizedUrl(m.imageUrl) : null
+            }
+            busy={a.busy}
+            onEdit={() => setEdit(structuredClone(m))}
+            onDuplicate={() => {
+              const id = crypto.randomUUID();
+              setEdit({
+                ...structuredClone(m),
+                id,
+                code: "",
+                name: m.name + " (copia)",
+                salesMixPct: "0",
+                publicCatalogVisible: false,
+                recipeItems: m.recipeItems.map((r) => ({ ...r, modelId: id })),
+              });
+            }}
+            onDeactivate={() => {
+              if (
+                confirm(
+                  "¿Desactivar " +
+                    m.name +
+                    "? Revisa después la mezcla de ventas.",
+                )
+              )
+                void a.run(async () => {
+                  await services.repos!.models.deactivate(m.id);
+                  await refresh();
+                  await cache.invalidateQueries({
+                    queryKey: ["public-catalog-status"],
+                  });
+                  await cache.invalidateQueries({
+                    queryKey: ["public-catalog"],
+                  });
+                });
+            }}
+            onToggle={() => {
+              const publicCatalogVisible = !m.publicCatalogVisible;
+              void a.run(
+                async () => {
+                  await services.repos!.models.save({
+                    ...m,
+                    publicCatalogVisible,
+                  });
+                  await refresh();
+                  await cache.invalidateQueries({
+                    queryKey: ["public-catalog-status"],
+                  });
+                  await cache.invalidateQueries({
+                    queryKey: ["public-catalog"],
+                  });
+                },
+                publicCatalogVisible
+                  ? "Modelo publicado"
+                  : "Modelo oculto en el catálogo público",
+              );
+            }}
+          />
+        ))}
       </div>
-      <section className="panel">
-        <h2>Comparativa del catálogo</h2>
+      <details className="panel catalog-comparison">
+        <summary title="Ver u ocultar la comparativa del catálogo">
+          <span>Comparativa del catálogo</span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
         <Table
           heads={[
             "Modelo",
@@ -359,7 +287,7 @@ export default function CatalogoPage() {
             </tr>
           )}
         </Table>
-      </section>
+      </details>
       {edit && (
         <ModelEditor
           value={edit}
@@ -541,15 +469,15 @@ function ModelEditor({
               }
             />
             {m.imageUrl && (
-              <button
+              <IconAction
+                label="Quitar foto"
                 type="button"
-                className="text-button"
                 onClick={() =>
                   setM({ ...m, imageUrl: null, imagePublicId: null })
                 }
               >
-                Quitar foto
-              </button>
+                <Trash2 size={18} />
+              </IconAction>
             )}
             <label className="checkbox">
               <input
@@ -774,10 +702,18 @@ function ModelEditor({
               (!!m.priceIsCustom && !sale) ||
               (!!m.publicCatalogVisible && publicationIssues.length > 0)
             }
+            title="Guardar modelo"
           >
+            <Save size={18} aria-hidden="true" />
             Guardar modelo
           </button>
-          <button type="button" className="secondary" onClick={onClose}>
+          <button
+            type="button"
+            className="secondary"
+            onClick={onClose}
+            title="Cancelar"
+          >
+            <X size={18} aria-hidden="true" />
             Cancelar
           </button>
         </div>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   cleanup,
   fireEvent,
@@ -15,11 +15,16 @@ vi.mock("../services/container", () => ({
   services: { media: { getOptimizedUrl: (url: string) => url } },
 }));
 import CatalogoPage from "./CatalogoPage";
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+});
 afterEach(cleanup);
 // Existing Cloudinary reference read from the model reported by the user; never uploaded by this test.
 const photo =
   "https://res.cloudinary.com/a7eswewo/image/upload/v1797789186/fanxrwuxcwq2wtd1ktw3.webp";
-it("renderiza foto y placeholder junto con nombre, presentación, costos, precio y acciones", () => {
+it("resume foto, nombre y precio final; oculta cifras y administración hasta abrir detalle", () => {
   const catalog = structuredClone(seedV4);
   catalog.models[0].imageUrl = photo;
   const client = new QueryClient({
@@ -41,31 +46,39 @@ it("renderiza foto y placeholder junto con nombre, presentación, costos, precio
       }),
     ).toBeDefined();
     expect(card.getByText(model.presentation)).toBeDefined();
-    expect(card.getByText(money(c.cost))).toBeDefined();
+    expect(card.queryByText(money(c.cost))).toBeNull();
+    expect(card.queryByText("Automático")).toBeNull();
+    expect(card.queryByText(/Descripción, orden y foto/)).toBeNull();
+    expect(card.queryByText(money(c.calculatedPrice))).toBeNull();
+    expect(card.queryByText(/Falta una fotografía/)).toBeNull();
     expect(card.getByText(money(c.final))).toBeDefined();
-    expect(card.getByText(money(c.calculatedPrice))).toBeDefined();
+    fireEvent.click(
+      card.getByRole("button", { name: "Ver detalle de " + model.name }),
+    );
+    const detail = within(
+      card.getByRole("region", { name: "Detalle de " + model.name }),
+    );
+    expect(detail.getByText(money(c.cost))).toBeDefined();
+    expect(detail.getByText(money(c.calculatedPrice))).toBeDefined();
+    expect(detail.getByText(/Descripción, orden y foto/)).toBeDefined();
+    fireEvent.click(
+      card.getByRole("button", { name: "Ocultar detalle de " + model.name }),
+    );
     expect(card.getByRole("button", { name: "Editar receta" })).toBeDefined();
-    expect(card.getByRole("button", { name: "Desactivar" })).toBeDefined();
     expect(
-      cards[index]
-        .querySelector(".model-image")
-        ?.nextElementSibling?.classList.contains("model-card-body"),
-    ).toBe(true);
+      card.getByRole("button", { name: "Más acciones de " + model.name }),
+    ).toBeDefined();
   }
   const image = screen.getByRole("img", { name: catalog.models[0].name });
   expect(image.closest(".model-image")).not.toBeNull();
   expect(cards[1].querySelector(".candle-illustration")).not.toBeNull();
-  expect(
-    (within(cards[0] as HTMLElement).getByRole("switch") as HTMLInputElement)
-      .disabled,
-  ).toBe(false);
-  expect(
-    (within(cards[1] as HTMLElement).getByRole("switch") as HTMLInputElement)
-      .disabled,
-  ).toBe(true);
-  expect(
-    within(cards[1] as HTMLElement).getByText(/Falta una fotografía válida/),
-  ).toBeDefined();
+  for (const [index, model] of catalog.models.entries()) {
+    const eye = within(cards[index] as HTMLElement).getByRole("button", {
+      name: "No visible en catálogo · " + model.name,
+    }) as HTMLButtonElement;
+    expect(eye.disabled).toBe(false);
+    expect(eye.getAttribute("aria-pressed")).toBe("false");
+  }
   fireEvent.error(image);
   expect(cards[0].querySelector(".candle-illustration")).not.toBeNull();
   expect(

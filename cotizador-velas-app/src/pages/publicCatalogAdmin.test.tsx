@@ -26,6 +26,8 @@ vi.mock("../services/container", () => ({
 import { services } from "../services/container";
 import CatalogoPage from "./CatalogoPage";
 import ParametrosPage from "./ParametrosPage";
+import InsumosPage from "./InsumosPage";
+import ClientesPage from "./ClientesPage";
 const photo =
   "https://res.cloudinary.com/a7eswewo/image/upload/v1797789186/fanxrwuxcwq2wtd1ktw3.webp";
 beforeEach(async () => {
@@ -37,7 +39,10 @@ beforeEach(async () => {
     this.setAttribute("open", "");
   };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 async function mount(page: React.ReactNode) {
   const r = services.repos!;
   const catalog = {
@@ -63,13 +68,19 @@ it("habilita la publicación sólo al completar datos y guarda descripción y or
   const { container } = await mount(<CatalogoPage />);
   const cards = container.querySelectorAll("article.model-card");
   expect(
-    (within(cards[0] as HTMLElement).getByRole("switch") as HTMLInputElement)
-      .disabled,
+    (
+      within(cards[0] as HTMLElement).getByRole("button", {
+        name: /No visible en catálogo/,
+      }) as HTMLButtonElement
+    ).disabled,
   ).toBe(false);
   expect(
-    (within(cards[1] as HTMLElement).getByRole("switch") as HTMLInputElement)
-      .disabled,
-  ).toBe(true);
+    (
+      within(cards[1] as HTMLElement).getByRole("button", {
+        name: /No visible en catálogo/,
+      }) as HTMLButtonElement
+    ).disabled,
+  ).toBe(false);
   fireEvent.click(
     within(cards[0] as HTMLElement).getByRole("button", {
       name: "Editar receta",
@@ -90,8 +101,8 @@ it("habilita la publicación sólo al completar datos y guarda descripción y or
   expect(publicData.items).toHaveLength(1);
   expect(publicData.items[0].sortOrder).toBe(4);
   expect(publicData.items[0].description).toBe(seed.models[0].presentation);
-  const toggle = screen.getByRole("switch", {
-    name: "Visible en catálogo público · " + seed.models[0].name,
+  const toggle = screen.getByRole("button", {
+    name: "Visible en catálogo · " + seed.models[0].name,
   });
   fireEvent.click(toggle);
   await screen.findByText("Modelo oculto en el catálogo público");
@@ -227,6 +238,11 @@ it("Parámetros cambia sólo automáticos, conserva personalizados y snapshots; 
       within(cards()[0] as HTMLElement).getByText(money(expected.final)),
     ).toBeDefined(),
   );
+  fireEvent.click(
+    within(cards()[0] as HTMLElement).getByRole("button", {
+      name: /Ver detalle/,
+    }),
+  );
   expect(
     within(cards()[0] as HTMLElement).getByText(
       money(expected.calculatedPrice),
@@ -280,3 +296,180 @@ it("advierte antes de guardar un personalizado bajo costo, sin bloquear el model
     customFinalPrice: "1",
   });
 });
+
+it("el ojo publica y oculta directamente, conserva el estado al recargar y no cambia una publicación bloqueada", async () => {
+  const r = services.repos!;
+  await r.models.save({ ...seed.models[0], imageUrl: photo });
+  const save = vi.spyOn(r.models, "save");
+  const first = await mount(<CatalogoPage />);
+  const invalid = screen.getByRole("button", {
+    name: "No visible en catálogo · " + seed.models[1].name,
+  });
+  expect(invalid.getAttribute("title")).toBe("Mostrar en el catálogo público");
+  fireEvent.click(invalid);
+  const blocked = within(screen.getByRole("dialog"));
+  expect(blocked.getByText("Falta una fotografía válida")).toBeDefined();
+  expect(save).not.toHaveBeenCalled();
+  expect(invalid.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(blocked.getByRole("button", { name: "Editar receta" }));
+  expect(
+    within(screen.getByRole("dialog")).getByRole("heading", {
+      name: "Editar modelo",
+    }),
+  ).toBeDefined();
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: "Cerrar" }),
+  );
+  const eye = screen.getByRole("button", {
+    name: "No visible en catálogo · " + seed.models[0].name,
+  });
+  expect(eye.tagName).toBe("BUTTON");
+  fireEvent.click(eye);
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole("button", {
+          name: "Visible en catálogo · " + seed.models[0].name,
+        })
+        .getAttribute("aria-pressed"),
+    ).toBe("true"),
+  );
+  expect((await localPublicCatalogReader.load()).items).toHaveLength(1);
+  first.unmount();
+  await mount(<CatalogoPage />);
+  const reloaded = screen.getByRole("button", {
+    name: "Visible en catálogo · " + seed.models[0].name,
+  });
+  expect(reloaded.getAttribute("aria-pressed")).toBe("true");
+  const publishedCard = within(reloaded.closest("article")!);
+  fireEvent.click(publishedCard.getByRole("button", { name: "Editar receta" }));
+  const edit = within(screen.getByRole("dialog"));
+  fireEvent.click(edit.getByRole("button", { name: "Quitar foto" }));
+  expect(
+    (edit.getByRole("button", { name: "Guardar modelo" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
+  expect((edit.getByRole("switch") as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(edit.getByRole("button", { name: "Cerrar" }));
+  fireEvent.click(reloaded);
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole("button", {
+          name: "No visible en catálogo · " + seed.models[0].name,
+        })
+        .getAttribute("aria-pressed"),
+    ).toBe("false"),
+  );
+  expect((await localPublicCatalogReader.load()).items).toHaveLength(0);
+});
+
+it("el personalizado reserva diferencia y cifras internas para el detalle; la comparativa inicia cerrada", async () => {
+  await services.repos!.models.save({
+    ...seed.models[0],
+    priceIsCustom: true,
+    customFinalPrice: "25",
+  });
+  const { container } = await mount(<CatalogoPage />);
+  const card = within(
+    container.querySelector("article.model-card") as HTMLElement,
+  );
+  expect(card.getByText("Personalizado")).toBeDefined();
+  expect(card.getAllByText(/^\$/)).toHaveLength(1);
+  expect(card.queryByText("Costo")).toBeNull();
+  expect(card.queryByText(/Diferencia/)).toBeNull();
+  fireEvent.click(card.getByRole("button", { name: /Ver detalle/ }));
+  const detail = within(card.getByRole("region", { name: /Detalle de/ }));
+  expect(detail.getByText("Costo")).toBeDefined();
+  expect(detail.getByText("Precio calculado")).toBeDefined();
+  expect(detail.getByText("-$7.23")).toBeDefined();
+  expect(detail.getByText(/Orden: 0/)).toBeDefined();
+  expect(detail.getByText("Falta una fotografía válida")).toBeDefined();
+  expect(card.getAllByText("$25.00")).toHaveLength(1);
+  const comparison = container.querySelector(
+    "details.catalog-comparison",
+  ) as HTMLDetailsElement;
+  expect(comparison.open).toBe(false);
+  fireEvent.click(comparison.querySelector("summary")!);
+  expect(comparison.open).toBe(true);
+});
+
+it("el menú secundario funciona por teclado y conserva duplicar y la confirmación de desactivar", async () => {
+  const r = services.repos!,
+    confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const { container } = await mount(<CatalogoPage />);
+  const first = () =>
+    within(container.querySelector("article.model-card") as HTMLElement);
+  const trigger = first().getByRole("button", { name: /Más acciones/ });
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  const menu = screen.getByRole("menu");
+  const copy = within(menu).getByRole("menuitem", {
+    name: "Duplicar " + seed.models[0].name,
+  });
+  expect(document.activeElement).toBe(copy);
+  fireEvent.keyDown(copy, { key: "End" });
+  expect(document.activeElement).toBe(
+    within(menu).getByRole("menuitem", { name: /Desactivar/ }),
+  );
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(screen.queryByRole("menu")).toBeNull();
+  expect(document.activeElement).toBe(trigger);
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("menuitem", { name: /Duplicar/ }));
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText("Código"), {
+    target: { value: seed.models[0].code + "-COPIA" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "Guardar modelo" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect((await r.models.list()).filter((m) => m.isActive)).toHaveLength(
+    seed.models.length + 1,
+  );
+  fireEvent.click(first().getByRole("button", { name: /Más acciones/ }));
+  fireEvent.click(
+    screen.getByRole("menuitem", { name: "Desactivar " + seed.models[0].name }),
+  );
+  expect(confirm).toHaveBeenCalledWith(
+    "¿Desactivar " +
+      seed.models[0].name +
+      "? Revisa después la mezcla de ventas.",
+  );
+  expect(
+    (await r.models.list()).find((m) => m.id === seed.models[0].id)!.isActive,
+  ).toBe(true);
+  confirm.mockReturnValue(true);
+  fireEvent.click(first().getByRole("button", { name: /Más acciones/ }));
+  fireEvent.click(
+    screen.getByRole("menuitem", { name: "Desactivar " + seed.models[0].name }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", {
+        name: "Más acciones de " + seed.models[0].name,
+      }),
+    ).toBeNull(),
+  );
+  expect(
+    (await r.models.list()).find((m) => m.id === seed.models[0].id)!.isActive,
+  ).toBe(false);
+});
+
+it.each([
+  { page: <InsumosPage />, label: "Nuevo insumo" },
+  { page: <ClientesPage />, label: "Nuevo cliente" },
+])(
+  "la acción $label usa icono, tooltip y nombre accesible sin perder su formulario",
+  async ({ page, label }) => {
+    await mount(page);
+    const button = screen.getByRole("button", { name: label });
+    expect(button.getAttribute("title")).toBe(label);
+    expect(button.textContent).toBe("");
+    fireEvent.click(button);
+    expect(screen.getByRole("dialog")).toBeDefined();
+    expect(
+      within(screen.getByRole("dialog"))
+        .getByRole("button", { name: "Cerrar" })
+        .getAttribute("title"),
+    ).toBe("Cerrar");
+  },
+);
