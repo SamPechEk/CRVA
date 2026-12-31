@@ -43,6 +43,10 @@ export async function createWorkbook(data: DataSet) {
       D("0.1").plus(D(i).times("0.05")).toNumber(),
       i < 3 ? [0, 0.08, 0.16][i] : null,
     ]);
+  const roundingRow = params.rowCount + 2;
+  params.getCell("A" + roundingRow).value = "Redondeo del precio final";
+  params.getCell("B" + roundingRow).value = s.finalPriceRounding ?? 5;
+  const roundingRef = `'Parámetros'!$B$${roundingRow}`;
   mat.addRow([
     "Código",
     "Insumo",
@@ -75,10 +79,12 @@ export async function createWorkbook(data: DataSet) {
     "Empaque",
     "Costos indirectos",
     "Costo total",
-    "Menudeo sin IVA",
-    "Menudeo con IVA",
+    "Calculado sin IVA",
+    "Calculado con IVA",
     "Mezcla",
     "PE menudeo",
+    "Precio final de venta (MXN)",
+    "Personalizado (MXN) / Automático",
   ]);
   models.forEach((m, i) => {
     cat.addRow([
@@ -183,6 +189,14 @@ export async function createWorkbook(data: DataSet) {
     f(cat, "H" + row, `SUM(F${first}:F${last})`);
     f(cat, "I" + row, `H${row}/(1-'Parámetros'!B2)`);
     f(cat, "J" + row, `I${row}*(1+'Parámetros'!B3)`);
+    cat.getCell("N" + row).value = m.priceIsCustom
+      ? Number(m.customFinalPrice)
+      : "Automático";
+    f(
+      cat,
+      "M" + row,
+      `IF(ISNUMBER(N${row}),N${row},ROUNDUP(J${row}/${roundingRef},0)*${roundingRef})`,
+    );
     f(
       cat,
       "L" + row,
@@ -307,13 +321,20 @@ export async function createWorkbook(data: DataSet) {
   const qr = materials.length + 3;
   quote.getCell("A" + qr).value = "TOTAL POR VELA";
   f(quote, "H" + qr, `SUM(H3:H${qr - 1})`);
-  f(quote, "I" + qr, `SUM(I3:I${qr - 1})`);
+  const customLookup = `INDEX('Catálogo de Modelos'!N$2:N$${end},MATCH(B$1,'Catálogo de Modelos'!A$2:A$${end},0))`;
+  quote.getCell("K" + qr).value = "Precio final por vela";
+  f(
+    quote,
+    "L" + qr,
+    `IF(ISNUMBER(${customLookup}),${customLookup},ROUNDUP(H${qr}/(1-D1)*(1+F1)/${roundingRef},0)*${roundingRef})`,
+  );
+  f(quote, "I" + qr, `L${qr}/(1+F1)-H${qr}`);
   quote.getCell("A" + (qr + 2)).value = "Subtotal pedido";
-  f(quote, "H" + (qr + 2), `H${qr}/(1-D1)*H1`);
+  f(quote, "H" + (qr + 2), `L${qr}/(1+F1)*H1`);
   quote.getCell("A" + (qr + 3)).value = "IVA";
   f(quote, "H" + (qr + 3), `H${qr + 2}*F1`);
   quote.getCell("A" + (qr + 4)).value = "TOTAL MXN";
-  f(quote, "H" + (qr + 4), `SUM(H${qr + 2}:H${qr + 3})`);
+  f(quote, "H" + (qr + 4), `L${qr}*H1`);
   // Hidden matrix avoids nested-IF limits when the catalogue grows.
   cat.getCell("O1").value = "Insumo";
   models.forEach((m, j) => (cat.getCell(1, 16 + j).value = m.code));
@@ -383,9 +404,9 @@ export async function createWorkbook(data: DataSet) {
     f(summary, "G" + r, `E${r}+F${r}`);
   }
   const extra = [
-    ["Precio unitario sin IVA", `H${qr}/(1-D1)`],
-    ["IVA por vela", `H${qr}/(1-D1)*F1`],
-    ["Precio final por vela", `H${qr}/(1-D1)*(1+F1)`],
+    ["Precio unitario sin IVA", `L${qr}/(1+F1)`],
+    ["IVA por vela", `L${qr}-L${qr}/(1+F1)`],
+    ["Precio final por vela", `L${qr}`],
     ["Costo del pedido", `H${qr}*H1`],
     ["Utilidad del pedido", `I${qr}*H1`],
     ["Recargo sobre costo", `IF(H${qr}>0,I${qr}/H${qr},0)`],

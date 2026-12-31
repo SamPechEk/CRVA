@@ -40,3 +40,30 @@ it("xlsx válido con seis hojas y fórmulas vivas", async () => {
     (loaded.worksheets[1].getCell("P2").value as { formula: string }).formula,
   ).toBe("D11");
 });
+it("el libro conserva el calculado y añade venta automática o personalizada sin duplicar IVA", async () => {
+  const data = structuredClone(s);
+  data.settings!.finalPriceRounding = 10;
+  data.models[0] = {
+    ...data.models[0],
+    priceIsCustom: true,
+    customFinalPrice: "25",
+  };
+  const book = await createWorkbook(data),
+    cat = book.worksheets[1],
+    quote = book.worksheets[0];
+  expect(cat.getCell("N2").value).toBe(25);
+  expect(cat.getCell("N3").value).toBe("Automático");
+  expect((cat.getCell("J2").value as { formula: string }).formula).toBe(
+    "I2*(1+'Parámetros'!B3)",
+  );
+  expect((cat.getCell("M2").value as { formula: string }).formula).toContain(
+    "IF(ISNUMBER(N2),N2,ROUNDUP(",
+  );
+  const totalRow = data.materials.filter((m) => m.isActive).length + 3;
+  expect(
+    (quote.getCell("L" + totalRow).value as { formula: string }).formula,
+  ).toContain("ISNUMBER(INDEX(");
+  expect(
+    (quote.getCell("H" + (totalRow + 4)).value as { formula: string }).formula,
+  ).toBe(`L${totalRow}*H1`);
+});

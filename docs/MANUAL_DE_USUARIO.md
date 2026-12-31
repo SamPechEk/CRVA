@@ -155,7 +155,7 @@ flowchart TD
   costo["Costo por vela · Suma de los tres bloques"]
   precio["Precio sin IVA · Costo ÷ (1 − Margen)"]
   impuesto["+ IVA · Precio sin IVA × tasa de IVA"]
-  final["Precio final · Precio sin IVA + IVA"]
+  final["Precio calculado · Precio sin IVA + IVA · Venta: redondeo o personalizado"]
   directos --> costo
   empaque --> costo
   indirectos --> costo
@@ -246,7 +246,8 @@ Costo de cada insumo, suma por categoría, gramos de cera, trabajo y energía po
 3. En Receta captura cantidades por vela de los insumos normales. Energía y trabajo muestran Automático desde el lote.
 4. Revisa Asistente de esencia y elige Esencia para dosis sugerida. Pulsa Aplicar dosis sugerida según cera para copiar los ml a la esencia seleccionada. El selector muestra insumos en ml: elige el correcto.
 5. En Calculadora de lote registra las velas hechas juntas, los dos tiempos activos y el consumo total. El reposo de 24 horas es pasivo y cuesta $0; no se suma como trabajo cobrable.
-6. Pulsa Guardar modelo. Si usas Desactivar, revisa después la mezcla en Mayoreo y equilibrio.
+6. Revisa Precio calculado (solo lectura) y Precio final (MXN). Escribir un importe activa Personalizado. Volver al automático restaura el redondeo actual. Revisa los avisos de costo y margen antes de guardar.
+7. Pulsa Guardar modelo. Si usas Desactivar, revisa después la mezcla en Mayoreo y equilibrio.
 
 #### Ejemplo con los datos iniciales v4
 
@@ -258,9 +259,13 @@ Con 10 gotas por 100 g y 20 gotas/ml, 30 g sugieren 3 gotas = 0.15 ml. El asiste
 
 Subir imagen admite JPG/PNG/WebP hasta 5 MB desde la app. Cloudinary aloja el archivo. Quitar o reemplazar la referencia no borra la imagen remota; el administrador puede limpiar imágenes huérfanas en Cloudinary. VEL-03 y VEL-04 están marcados Referencia editable: adapta receta y lote a tu producción.
 
+> **Precio calculado, final y personalizado.** Precio calculado es la referencia de la receta: costo ÷ (1 − margen), más IVA; conserva sus centavos y no se edita. Precio final es lo que vendes. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, después del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe con IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.
+
+Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.
+
 > **Publicar para clientes.** Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Activa Visible en catálogo público y guarda. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.
 
-El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de menudeo con el margen y el IVA iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.
+El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta: personalizado o automático con el margen, IVA y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.
 
 El visitante sólo consulta la colección separada publicCatalog y no puede leer modelos ocultos, recetas, insumos, márgenes, clientes ni cotizaciones. La página permite buscar por nombre y ordenar por precio. Pedir por WhatsApp aparece sólo si configuraste un número válido en Parámetros; abre el mensaje preparado y la persona decide enviarlo. La descripción vacía se conserva vacía.
 
@@ -294,13 +299,13 @@ Los cuatro resultados unitarios del modelo inspeccionado y seis resultados globa
 
 #### Ejemplo con los datos iniciales v4
 
-Diez VEL-01 y cinco VEL-02 suman 15 piezas. Al 30% de margen e IVA cero, subtotal y total son $467.86. Se sugiere Medio Mayoreo (25%), sin aplicarlo automáticamente. Diez VEL-01 solas al 30% e IVA cero suman $322.26.
+Diez VEL-01 y cinco VEL-02 suman 15 piezas. Al 30% de margen e IVA cero, subtotal y total son $500.00. Se sugiere Medio Mayoreo (25%), sin aplicarlo automáticamente. Diez VEL-01 solas al 30% e IVA cero suman $350.00.
 
 | KPI | Qué significa |
 | --- | --- |
 | Costo por vela | Modelo inspeccionado: materiales + empaque + trabajo. Su código aparece cuando hay varios modelos. |
 | Utilidad por vela | Precio sin IVA menos costo del modelo inspeccionado. |
-| Precio sin IVA | Costo ÷ (1 − margen) del modelo inspeccionado. |
+| Precio sin IVA | Precio final de venta ÷ (1 + IVA) del modelo inspeccionado. |
 | IVA por vela | Precio sin IVA × tasa de IVA del modelo inspeccionado. |
 | Inversión del pedido | Suma de costo por vela × cantidad de todos los modelos. |
 | Utilidad del pedido | Suma de utilidad por vela × cantidad de todos los modelos. |
@@ -503,7 +508,7 @@ Define identidad comercial, condiciones iniciales y copias de seguridad.
 
 #### Qué capturas tú
 
-Nombre comercial (opcional), logo, WhatsApp de pedidos (opcional), Notas por defecto de la cotización, Margen inicial, IVA inicial, Gotas por ml y Máx. gotas / 100 g de cera.
+Nombre comercial (opcional), logo, WhatsApp de pedidos (opcional), Notas por defecto de la cotización, Margen inicial, IVA inicial, Redondeo del precio final, Gotas por ml y Máx. gotas / 100 g de cera.
 
 #### Qué calcula sola la app
 
@@ -514,14 +519,15 @@ Condiciones iniciales de nuevas propuestas, dosis sugerida de esencia y validaci
 1. Completa Identidad del negocio. Subir imagen permite un logo; Quitar logo retira su referencia.
 2. WhatsApp de pedidos usa sólo dígitos con código de país, de 8 a 15 dígitos, sin + ni espacios. Si es inválido, Guardar parámetros se bloquea con un aviso. Déjalo vacío para ocultar el botón de pedidos. Al guardar se copian únicamente nombre comercial, logo, WhatsApp y fecha a la configuración pública; las notas para cotizaciones siguen siendo internas.
 3. Elige Margen inicial (10% a 70%, de cinco en cinco) e IVA inicial (0%, 8% o 16%). Aquí no se editan esas listas: los niveles comerciales se ajustan en Mayoreo y equilibrio.
-4. Revisa Gotas por ml y Máx. gotas / 100 g de cera. Gotas por ml debe ser mayor a cero. Pulsa Guardar parámetros; el margen base debe seguir siendo compatible con los márgenes por volumen.
-5. Pulsa Descargar respaldo para el JSON completo y guárdalo de forma privada.
-6. Para recuperar datos, usa Seleccionar JSON (hasta 30 MB). Revisa fecha y resumen; escribe RESTAURAR y pulsa Confirmar restauración. Antes descarga otra copia y mantén conexión.
-7. Exportar libro Excel (.xlsx) genera las seis hojas originales con fórmulas: Cotizador de Velas, Catálogo de Modelos, Mayoreo y Punto de Equilibrio, Lista Maestra de Insumos, Resumen y Gráficos y Parámetros.
+4. Elige Redondeo del precio final: Al peso ($1), A $5 o A $10. El valor inicial es A $5. Pulsa Guardar parámetros para recalcular los modelos automáticos; los personalizados no cambian. Después pulsa Actualizar catálogo público en Modelos para republicar precios. Las cotizaciones ya guardadas conservan sus importes.
+5. Revisa Gotas por ml y Máx. gotas / 100 g de cera. Gotas por ml debe ser mayor a cero. Pulsa Guardar parámetros; el margen base debe seguir siendo compatible con los márgenes por volumen.
+6. Pulsa Descargar respaldo para el JSON completo y guárdalo de forma privada.
+7. Para recuperar datos, usa Seleccionar JSON (hasta 30 MB). Revisa fecha y resumen; escribe RESTAURAR y pulsa Confirmar restauración. Antes descarga otra copia y mantén conexión.
+8. Exportar libro Excel (.xlsx) genera las seis hojas originales con fórmulas: Cotizador de Velas, Catálogo de Modelos, Mayoreo y Punto de Equilibrio, Lista Maestra de Insumos, Resumen y Gráficos y Parámetros.
 
 #### Ejemplo con los datos iniciales v4
 
-Inicialmente hay margen 30%, IVA 0%, 20 gotas/ml y 10 gotas por 100 g. Nombre, logo y notas empiezan vacíos. JSON incluye catálogo, parámetros, clientes, cotizaciones y contador; Excel es un libro editable y no sustituye ese respaldo completo.
+Inicialmente hay margen 30% (también mínimo para advertir sobre personalizados), IVA 0%, redondeo a $5, 20 gotas/ml y 10 gotas por 100 g. Nombre, logo y notas empiezan vacíos. JSON incluye catálogo, parámetros, clientes, cotizaciones y contador; Excel es un libro editable y no sustituye ese respaldo completo.
 
 > **Qué hace realmente restaurar.** Actualiza registros por identificador, añade faltantes y conserva los documentos ausentes del archivo. No vacía el sistema ni cambia snapshots existentes: cualquier conflicto detiene la restauración. Firebase escribe por lotes, no en una operación global. Evita ediciones simultáneas y conserva el archivo para repetirlo si se interrumpe.
 

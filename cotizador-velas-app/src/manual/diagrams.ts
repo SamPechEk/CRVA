@@ -131,7 +131,11 @@ export const manualDiagrams: ManualDiagram[] = [
         title: "+ IVA",
         lines: ["Precio sin IVA × tasa de IVA"],
       },
-      { id: "final", title: "Precio final", lines: ["Precio sin IVA + IVA"] },
+      {
+        id: "final",
+        title: "Precio calculado",
+        lines: ["Precio sin IVA + IVA", "Venta: redondeo o personalizado"],
+      },
     ],
     edges: [
       ["directos", "costo"],

@@ -123,6 +123,16 @@ La planeación, existencias y firmas del carrito usan el puerto `BrowserStorage`
 
 ## Catálogo público para clientes
 
+### Precio calculado y precio final
+
+La fórmula de receta de `domain/formulas.ts` permanece intacta. `domain/finalPrice.ts` añade la capa de venta: conserva `calculatedPrice` como referencia interna y obtiene `final` redondeando hacia arriba después del IVA o usando el precio personalizado. El redondeo es a $1, $5 o $10; por defecto **$5**. Un múltiplo exacto se conserva. Los modelos sin campos nuevos son automáticos; no se ejecuta una migración ni se almacenan copias obsoletas del precio derivado.
+
+Campos privados nuevos: `CandleModel.priceIsCustom?: boolean`, `customFinalPrice?: string | null` y `Settings.finalPriceRounding?: 1 | 5 | 10`. Escribir el precio final activa la personalización; Volver al automático guarda la bandera en `false` y limpia el valor. Los importes manuales admiten cero y hasta dos decimales; las guardas del catálogo público siguen exigiendo un precio positivo. El editor avisa, sin bloquear, si el importe sin IVA queda bajo costo o si el margen efectivo es menor que **Margen inicial**, usado como mínimo por indicación del propietario.
+
+Los nuevos pedidos usan esta misma capa con el margen e IVA elegidos: los automáticos se calculan para esas condiciones y un personalizado conserva su total con IVA. Precio sin IVA e impuesto se desglosan desde el precio de venta, sin duplicar IVA; los KPI reflejan utilidad y margen efectivos. El desglose de receta conserva su utilidad calculada como referencia. Las cotizaciones ya guardadas y sus duplicados mantienen los precios del snapshot. La utilidad total interna puede ser negativa para permitir cotizar un personalizado bajo costo.
+
+Parámetros guarda el modo; las vistas internas se recalculan sin reescribir todos los modelos. Tras cambiar costos, margen, IVA o redondeo se usa Actualizar catálogo público para republicar los DTO derivados. Éstos conservan exactamente los mismos campos seguros; sólo `retailPrice` contiene el precio de venta, sin cálculos internos ni banderas. El respaldo JSON conserva la personalización y el modo, y el libro Excel añade precio final y personalización junto a las fórmulas originales de receta. El manual web y Markdown explican la operación en los apartados existentes de Modelos y Parámetros.
+
 La ruta **`/catalogo`** se abre sin sesión y fuera del panel interno. Muestra únicamente la proyección publicada: foto, nombre, presentación, descripción escrita por la operadora y precio de menudeo en MXN. El buscador y el orden por precio funcionan en el navegador, sin consultas adicionales. El orden inicial es `sortOrder` y después nombre. No se generan descripciones comerciales.
 
 ### Publicar y ordenar modelos
@@ -133,7 +143,7 @@ La ruta **`/catalogo`** se abre sin sesión y fuera del panel interno. Muestra �
 4. **Ver catálogo público** abre la ruta del cliente. **Ocultar** o **Desactivar** elimina el documento de ese modelo en `publicCatalog`; el modelo interno conserva la política de desactivación existente. No se publica automáticamente ningún modelo de prueba.
 5. Después de cambiar compras, recetas, margen inicial o IVA inicial, pulsa **Actualizar catálogo público**. Recalcula los modelos visibles usando datos actuales del repositorio y muestra la última actualización. Los incompletos o cuyo precio pasó a cero se retiran de la proyección y se enumeran en un aviso.
 
-El precio publicado es `calculateModel(..., settings.defaultMarginPct, settings.defaultIvaPct).final`, con hasta seis decimales almacenados y dos visibles, igual al precio final de menudeo del panel. Se conserva la fórmula `costo / (1 − margen)`; el IVA inicial se aplica después. No se modifican cotizaciones pasadas ni se añaden impuestos o tarifas inventadas.
+El precio publicado es `calculateSaleModel(model, materials, settings).final`: personalizado o automático redondeado hacia arriba después del IVA, con el margen e IVA iniciales en automático. Se conserva la fórmula de receta `costo / (1 − margen)` como referencia interna. La colección pública sólo almacena el precio final en `retailPrice`, sin precio calculado, costo, margen ni banderas de personalización. Las cotizaciones pasadas no se modifican.
 
 ### WhatsApp de pedidos e identidad
 

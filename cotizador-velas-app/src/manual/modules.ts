@@ -1,3 +1,4 @@
+import { calculateSaleModel } from "../domain/finalPrice";
 import { seedV4 } from "../domain/seedV4";
 import { batch, money, pct, breakEven } from "../domain/formulas";
 import {
@@ -15,6 +16,16 @@ import {
   type ManualSection,
 } from "./model";
 const lot = batch(seedV4.models[0]);
+const firstSale = calculateSaleModel(
+  seedV4.models[0],
+  seedV4.materials,
+  settings,
+);
+const secondSale = calculateSaleModel(
+  seedV4.models[1],
+  seedV4.materials,
+  settings,
+);
 export const manualModules: ManualSection[] = [
   moduleSection(
     "insumos",
@@ -52,6 +63,7 @@ export const manualModules: ManualSection[] = [
       "En Receta captura cantidades por vela de los insumos normales. Energía y trabajo muestran Automático desde el lote.",
       "Revisa Asistente de esencia y elige Esencia para dosis sugerida. Pulsa Aplicar dosis sugerida según cera para copiar los ml a la esencia seleccionada. El selector muestra insumos en ml: elige el correcto.",
       "En Calculadora de lote registra las velas hechas juntas, los dos tiempos activos y el consumo total. El reposo de 24 horas es pasivo y cuesta $0; no se suma como trabajo cobrable.",
+      "Revisa Precio calculado (solo lectura) y Precio final (MXN). Escribir un importe activa Personalizado. Volver al automático restaura el redondeo actual. Revisa los avisos de costo y margen antes de guardar.",
       "Pulsa Guardar modelo. Si usas Desactivar, revisa después la mezcla en Mayoreo y equilibrio.",
     ],
     `VEL-01 mediana Tarjeta usa 30 g de parafina y 0.15 ml de esencia premium. Su lote de 3 velas usa 6 + 10 minutos activos y 0.10 kWh. Cada vela recibe ${lot.minutes.toDecimalPlaces(6)} min; el costo completo es ${money(first.cost)}. VEL-02 chica caja usa 20 g de cera de coco y un lote de 5 velas: cuesta ${money(second.cost)}.`,
@@ -66,11 +78,18 @@ export const manualModules: ManualSection[] = [
         "Subir imagen admite JPG/PNG/WebP hasta 5 MB desde la app. Cloudinary aloja el archivo. Quitar o reemplazar la referencia no borra la imagen remota; el administrador puede limpiar imágenes huérfanas en Cloudinary. VEL-03 y VEL-04 están marcados Referencia editable: adapta receta y lote a tu producción.",
       ),
       callout(
+        "Precio calculado, final y personalizado",
+        "Precio calculado es la referencia de la receta: costo ÷ (1 − margen), más IVA; conserva sus centavos y no se edita. Precio final es lo que vendes. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, después del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe con IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.",
+      ),
+      p(
+        "Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.",
+      ),
+      callout(
         "Publicar para clientes",
         "Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Activa Visible en catálogo público y guarda. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.",
       ),
       p(
-        "El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de menudeo con el margen y el IVA iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.",
+        "El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta: personalizado o automático con el margen, IVA y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.",
       ),
       p(
         "El visitante sólo consulta la colección separada publicCatalog y no puede leer modelos ocultos, recetas, insumos, márgenes, clientes ni cotizaciones. La página permite buscar por nombre y ordenar por precio. Pedir por WhatsApp aparece sólo si configuraste un número válido en Parámetros; abre el mensaje preparado y la persona decide enviarlo. La descripción vacía se conserva vacía.",
@@ -93,7 +112,7 @@ export const manualModules: ManualSection[] = [
       "Pulsa Guardar cotización para asignar folio. El botón se deshabilita para ese contenido ya guardado; si editas el pedido aparece una propuesta SIN GUARDAR.",
       "Usa PDF para descargar o WhatsApp para abrir el mensaje. Envía tú desde WhatsApp. Las acciones permanecen al pie de la pantalla.",
     ],
-    `Diez VEL-01 y cinco VEL-02 suman 15 piezas. Al 30% de margen e IVA cero, subtotal y total son ${money(mixedSubtotal)}. Se sugiere Medio Mayoreo (25%), sin aplicarlo automáticamente. Diez VEL-01 solas al 30% e IVA cero suman ${money(first.price.times(10))}.`,
+    `Diez VEL-01 y cinco VEL-02 suman 15 piezas. Al 30% de margen e IVA cero, subtotal y total son ${money(firstSale.total.times(10).plus(secondSale.total.times(5)))}. Se sugiere Medio Mayoreo (25%), sin aplicarlo automáticamente. Diez VEL-01 solas al 30% e IVA cero suman ${money(firstSale.total.times(10))}.`,
     [
       table(
         ["KPI", "Qué significa"],
@@ -106,7 +125,10 @@ export const manualModules: ManualSection[] = [
             "Utilidad por vela",
             "Precio sin IVA menos costo del modelo inspeccionado.",
           ],
-          ["Precio sin IVA", "Costo ÷ (1 − margen) del modelo inspeccionado."],
+          [
+            "Precio sin IVA",
+            "Precio final de venta ÷ (1 + IVA) del modelo inspeccionado.",
+          ],
           [
             "IVA por vela",
             "Precio sin IVA × tasa de IVA del modelo inspeccionado.",
@@ -296,18 +318,19 @@ export const manualModules: ManualSection[] = [
     "parametros",
     "4.9. Parámetros — Identidad, cálculo y respaldo",
     "Define identidad comercial, condiciones iniciales y copias de seguridad.",
-    "Nombre comercial (opcional), logo, WhatsApp de pedidos (opcional), Notas por defecto de la cotización, Margen inicial, IVA inicial, Gotas por ml y Máx. gotas / 100 g de cera.",
+    "Nombre comercial (opcional), logo, WhatsApp de pedidos (opcional), Notas por defecto de la cotización, Margen inicial, IVA inicial, Redondeo del precio final, Gotas por ml y Máx. gotas / 100 g de cera.",
     "Condiciones iniciales de nuevas propuestas, dosis sugerida de esencia y validación de respaldos antes de restaurar.",
     [
       "Completa Identidad del negocio. Subir imagen permite un logo; Quitar logo retira su referencia.",
       "WhatsApp de pedidos usa sólo dígitos con código de país, de 8 a 15 dígitos, sin + ni espacios. Si es inválido, Guardar parámetros se bloquea con un aviso. Déjalo vacío para ocultar el botón de pedidos. Al guardar se copian únicamente nombre comercial, logo, WhatsApp y fecha a la configuración pública; las notas para cotizaciones siguen siendo internas.",
       "Elige Margen inicial (10% a 70%, de cinco en cinco) e IVA inicial (0%, 8% o 16%). Aquí no se editan esas listas: los niveles comerciales se ajustan en Mayoreo y equilibrio.",
+      "Elige Redondeo del precio final: Al peso ($1), A $5 o A $10. El valor inicial es A $5. Pulsa Guardar parámetros para recalcular los modelos automáticos; los personalizados no cambian. Después pulsa Actualizar catálogo público en Modelos para republicar precios. Las cotizaciones ya guardadas conservan sus importes.",
       "Revisa Gotas por ml y Máx. gotas / 100 g de cera. Gotas por ml debe ser mayor a cero. Pulsa Guardar parámetros; el margen base debe seguir siendo compatible con los márgenes por volumen.",
       "Pulsa Descargar respaldo para el JSON completo y guárdalo de forma privada.",
       "Para recuperar datos, usa Seleccionar JSON (hasta 30 MB). Revisa fecha y resumen; escribe RESTAURAR y pulsa Confirmar restauración. Antes descarga otra copia y mantén conexión.",
       "Exportar libro Excel (.xlsx) genera las seis hojas originales con fórmulas: Cotizador de Velas, Catálogo de Modelos, Mayoreo y Punto de Equilibrio, Lista Maestra de Insumos, Resumen y Gráficos y Parámetros.",
     ],
-    "Inicialmente hay margen 30%, IVA 0%, 20 gotas/ml y 10 gotas por 100 g. Nombre, logo y notas empiezan vacíos. JSON incluye catálogo, parámetros, clientes, cotizaciones y contador; Excel es un libro editable y no sustituye ese respaldo completo.",
+    "Inicialmente hay margen 30% (también mínimo para advertir sobre personalizados), IVA 0%, redondeo a $5, 20 gotas/ml y 10 gotas por 100 g. Nombre, logo y notas empiezan vacíos. JSON incluye catálogo, parámetros, clientes, cotizaciones y contador; Excel es un libro editable y no sustituye ese respaldo completo.",
     [
       callout(
         "Qué hace realmente restaurar",
