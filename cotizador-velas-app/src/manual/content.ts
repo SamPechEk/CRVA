@@ -92,9 +92,24 @@ export const manualSections: ManualSection[] = [
             "Save",
             "Guardar cotización conserva la propuesta y le asigna folio.",
           ],
+          ["Pencil", "Editar receta o Editar abre el formulario del registro."],
+          [
+            "Eye",
+            "En Modelos, Catálogo con ojo abierto indica publicación visible; EyeOff indica oculto. Si faltan datos muestra requisitos sin cambiar el estado.",
+          ],
+          ["Ellipsis", "Más acciones de una tarjeta: Duplicar y Desactivar."],
+          [
+            "Archive",
+            "Desactivar retira un modelo o insumo activo, con las mismas confirmaciones y validaciones.",
+          ],
+          ["ClipboardCopy", "Copia texto al portapapeles; no envía mensajes."],
+          [
+            "ArrowLeft",
+            "Volver al cotizador conserva el borrador y la lista según el flujo existente.",
+          ],
           [
             "Copy",
-            "En Modelos abre una copia editable; en Cotizaciones, Duplicar guarda el snapshot comercial con un folio nuevo.",
+            "En el menú … de Modelos abre una copia editable; en Cotizaciones, Duplicar guarda el snapshot comercial con un folio nuevo.",
           ],
           [
             "Upload",
@@ -110,6 +125,9 @@ export const manualSections: ManualSection[] = [
           ],
         ],
         true,
+      ),
+      p(
+        "Las acciones de símbolo claro usan sólo icono, tooltip al pasar el puntero y nombre accesible. El lápiz edita, + agrega, Copy duplica, ClipboardCopy copia al portapapeles, Archive desactiva, Trash2 quita y los chevrons abren o cierran detalle. En Modelos, Eye/EyeOff y la palabra Catálogo muestran la visibilidad. … abre acciones secundarias; Escape cierra ese menú y devuelve el foco, y las flechas recorren sus opciones. Guardar, confirmar, eliminar definitivamente y las acciones cuyo resultado necesita explicación conservan su palabra. Los nombres de navegación y estados importantes también permanecen.",
       ),
       h("Etiquetas y colores"),
       table(

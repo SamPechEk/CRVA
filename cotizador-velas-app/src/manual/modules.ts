@@ -58,13 +58,13 @@ export const manualModules: ManualSection[] = [
     "Código, Nombre, Presentación, fotografía opcional, dosis de receta, Velas por lote, Minutos de derretido y vaciado, Minutos de desmolde y empaque y Consumo del lote (kWh).",
     "Costo de cada insumo, suma por categoría, gramos de cera, trabajo y energía por vela, costo total y precio con los parámetros iniciales.",
     [
-      "Pulsa Nuevo modelo o Editar receta. El ícono Copy permite duplicar un modelo y abrir su copia para editar.",
+      "Pulsa + (Nuevo modelo) o el lápiz (Editar receta). El menú … (Más acciones) contiene Duplicar y Desactivar; el nombre de cada icono aparece al pasar el puntero y está disponible para el lector de pantalla.",
       "En Datos y foto completa código, nombre y presentación. Usa Subir imagen para la fotografía; Quitar foto retira su referencia del modelo.",
       "En Receta captura cantidades por vela de los insumos normales. Energía y trabajo muestran Automático desde el lote.",
       "Revisa Asistente de esencia y elige Esencia para dosis sugerida. Pulsa Aplicar dosis sugerida según cera para copiar los ml a la esencia seleccionada. El selector muestra insumos en ml: elige el correcto.",
       "En Calculadora de lote registra las velas hechas juntas, los dos tiempos activos y el consumo total. El reposo de 24 horas es pasivo y cuesta $0; no se suma como trabajo cobrable.",
       "Revisa Precio calculado (solo lectura) y Precio final (MXN). Escribir un importe activa Personalizado. Volver al automático restaura el redondeo actual. Revisa los avisos de costo y margen antes de guardar.",
-      "Pulsa Guardar modelo. Si usas Desactivar, revisa después la mezcla en Mayoreo y equilibrio.",
+      "Pulsa Guardar modelo. Desactivar está en el menú … de la tarjeta y mantiene su confirmación; después revisa la mezcla en Mayoreo y equilibrio.",
     ],
     `VEL-01 mediana Tarjeta usa 30 g de parafina y 0.15 ml de esencia premium. Su lote de 3 velas usa 6 + 10 minutos activos y 0.10 kWh. Cada vela recibe ${lot.minutes.toDecimalPlaces(6)} min; el costo completo es ${money(first.cost)}. VEL-02 chica caja usa 20 g de cera de coco y un lote de 5 velas: cuesta ${money(second.cost)}.`,
     [
@@ -78,15 +78,22 @@ export const manualModules: ManualSection[] = [
         "Subir imagen admite JPG/PNG/WebP hasta 5 MB desde la app. Cloudinary aloja el archivo. Quitar o reemplazar la referencia no borra la imagen remota; el administrador puede limpiar imágenes huérfanas en Cloudinary. VEL-03 y VEL-04 están marcados Referencia editable: adapta receta y lote a tu producción.",
       ),
       callout(
+        "Tarjeta compacta y ojo de catálogo",
+        "La tarjeta muestra miniatura (o Sin foto), código discreto, nombre, presentación cuando existe y el precio final como único importe principal. Sólo los personalizados llevan una etiqueta pequeña; el automático no necesita pastilla. El chevron Ver detalle abre costo, precio calculado, diferencia del personalizado, orden, instrucciones de edición y requisitos de publicación. Empieza cerrado. La comparación no repite el precio final que ya ves arriba. Comparativa del catálogo también empieza cerrada y se abre tocando su título; la tabla conserva su contenido.",
+      ),
+      p(
+        "Catálogo junto al ojo indica la publicación: abierto significa visible y tachado significa oculto. Si cumple los requisitos, un toque alterna el estado y lo guarda. Si falta foto válida, presentación, precio positivo u otro requisito de las guardas actuales, el ojo sigue siendo operable: muestra la lista de faltantes sin publicar y ofrece el lápiz Editar receta. No hace falta leer advertencias permanentes en cada tarjeta; el checklist completo también está en Ver detalle. Si editas un modelo visible y lo dejas incompleto, se mantiene la guarda existente: completa los datos u ocúltalo antes de guardar.",
+      ),
+      callout(
         "Precio calculado, final y personalizado",
         "Precio calculado es la referencia de la receta: costo ÷ (1 − margen), más IVA; conserva sus centavos y no se edita. Precio final es lo que vendes. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, después del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe con IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.",
       ),
       p(
-        "Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.",
+        "En el editor, Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.",
       ),
       callout(
         "Publicar para clientes",
-        "Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Activa Visible en catálogo público y guarda. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.",
+        "Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Desde la tarjeta usa Catálogo; en el editor también puedes activar Visible en catálogo público y guardar. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.",
       ),
       p(
         "El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta: personalizado o automático con el margen, IVA y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.",

@@ -71,10 +71,18 @@ Todos los importes están en MXN. El motor conserva precisión completa y la pan
 | Download | PDF descarga la propuesta comercial; puede ser preliminar con SIN GUARDAR. |
 | MessageCircle | WhatsApp abre un mensaje preparado. Tú lo revisas y lo envías desde WhatsApp. |
 | Save | Guardar cotización conserva la propuesta y le asigna folio. |
-| Copy | En Modelos abre una copia editable; en Cotizaciones, Duplicar guarda el snapshot comercial con un folio nuevo. |
+| Pencil | Editar receta o Editar abre el formulario del registro. |
+| Eye | En Modelos, Catálogo con ojo abierto indica publicación visible; EyeOff indica oculto. Si faltan datos muestra requisitos sin cambiar el estado. |
+| Ellipsis | Más acciones de una tarjeta: Duplicar y Desactivar. |
+| Archive | Desactivar retira un modelo o insumo activo, con las mismas confirmaciones y validaciones. |
+| ClipboardCopy | Copia texto al portapapeles; no envía mensajes. |
+| ArrowLeft | Volver al cotizador conserva el borrador y la lista según el flujo existente. |
+| Copy | En el menú … de Modelos abre una copia editable; en Cotizaciones, Duplicar guarda el snapshot comercial con un folio nuevo. |
 | Upload | Subir imagen admite JPG, PNG o WebP de hasta 5 MB para foto o logo. |
 | Search | Buscadores de catálogo y directorio; el historial usa Folio exacto y Filtrar. |
 | ShoppingBag | Insumos a comprar lleva el borrador a Lista de compras. En Cotizaciones, Ver insumos por comprar o Calcular insumos a comprar agrupa propuestas sin modificarlas. |
+
+Las acciones de símbolo claro usan sólo icono, tooltip al pasar el puntero y nombre accesible. El lápiz edita, + agrega, Copy duplica, ClipboardCopy copia al portapapeles, Archive desactiva, Trash2 quita y los chevrons abren o cierran detalle. En Modelos, Eye/EyeOff y la palabra Catálogo muestran la visibilidad. … abre acciones secundarias; Escape cierra ese menú y devuelve el foco, y las flechas recorren sus opciones. Guardar, confirmar, eliminar definitivamente y las acciones cuyo resultado necesita explicación conservan su palabra. Los nombres de navegación y estados importantes también permanecen.
 
 #### Etiquetas y colores
 
@@ -241,13 +249,13 @@ Costo de cada insumo, suma por categoría, gramos de cera, trabajo y energía po
 
 #### Paso a paso
 
-1. Pulsa Nuevo modelo o Editar receta. El ícono Copy permite duplicar un modelo y abrir su copia para editar.
+1. Pulsa + (Nuevo modelo) o el lápiz (Editar receta). El menú … (Más acciones) contiene Duplicar y Desactivar; el nombre de cada icono aparece al pasar el puntero y está disponible para el lector de pantalla.
 2. En Datos y foto completa código, nombre y presentación. Usa Subir imagen para la fotografía; Quitar foto retira su referencia del modelo.
 3. En Receta captura cantidades por vela de los insumos normales. Energía y trabajo muestran Automático desde el lote.
 4. Revisa Asistente de esencia y elige Esencia para dosis sugerida. Pulsa Aplicar dosis sugerida según cera para copiar los ml a la esencia seleccionada. El selector muestra insumos en ml: elige el correcto.
 5. En Calculadora de lote registra las velas hechas juntas, los dos tiempos activos y el consumo total. El reposo de 24 horas es pasivo y cuesta $0; no se suma como trabajo cobrable.
 6. Revisa Precio calculado (solo lectura) y Precio final (MXN). Escribir un importe activa Personalizado. Volver al automático restaura el redondeo actual. Revisa los avisos de costo y margen antes de guardar.
-7. Pulsa Guardar modelo. Si usas Desactivar, revisa después la mezcla en Mayoreo y equilibrio.
+7. Pulsa Guardar modelo. Desactivar está en el menú … de la tarjeta y mantiene su confirmación; después revisa la mezcla en Mayoreo y equilibrio.
 
 #### Ejemplo con los datos iniciales v4
 
@@ -259,11 +267,15 @@ Con 10 gotas por 100 g y 20 gotas/ml, 30 g sugieren 3 gotas = 0.15 ml. El asiste
 
 Subir imagen admite JPG/PNG/WebP hasta 5 MB desde la app. Cloudinary aloja el archivo. Quitar o reemplazar la referencia no borra la imagen remota; el administrador puede limpiar imágenes huérfanas en Cloudinary. VEL-03 y VEL-04 están marcados Referencia editable: adapta receta y lote a tu producción.
 
+> **Tarjeta compacta y ojo de catálogo.** La tarjeta muestra miniatura (o Sin foto), código discreto, nombre, presentación cuando existe y el precio final como único importe principal. Sólo los personalizados llevan una etiqueta pequeña; el automático no necesita pastilla. El chevron Ver detalle abre costo, precio calculado, diferencia del personalizado, orden, instrucciones de edición y requisitos de publicación. Empieza cerrado. La comparación no repite el precio final que ya ves arriba. Comparativa del catálogo también empieza cerrada y se abre tocando su título; la tabla conserva su contenido.
+
+Catálogo junto al ojo indica la publicación: abierto significa visible y tachado significa oculto. Si cumple los requisitos, un toque alterna el estado y lo guarda. Si falta foto válida, presentación, precio positivo u otro requisito de las guardas actuales, el ojo sigue siendo operable: muestra la lista de faltantes sin publicar y ofrece el lápiz Editar receta. No hace falta leer advertencias permanentes en cada tarjeta; el checklist completo también está en Ver detalle. Si editas un modelo visible y lo dejas incompleto, se mantiene la guarda existente: completa los datos u ocúltalo antes de guardar.
+
 > **Precio calculado, final y personalizado.** Precio calculado es la referencia de la receta: costo ÷ (1 − margen), más IVA; conserva sus centavos y no se edita. Precio final es lo que vendes. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, después del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe con IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.
 
-Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.
+En el editor, Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.
 
-> **Publicar para clientes.** Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Activa Visible en catálogo público y guarda. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.
+> **Publicar para clientes.** Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Desde la tarjeta usa Catálogo; en el editor también puedes activar Visible en catálogo público y guardar. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.
 
 El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta: personalizado o automático con el margen, IVA y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.
 
