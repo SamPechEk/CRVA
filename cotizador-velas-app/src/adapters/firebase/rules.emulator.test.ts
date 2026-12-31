@@ -1,4 +1,5 @@
-import { beforeAll, afterAll, it, expect } from "vitest";
+import { D } from "../../domain/formulas";
+import { beforeAll, afterAll, it, expect, vi } from "vitest";
 import {
   initializeTestEnvironment,
   assertFails,
@@ -350,12 +351,42 @@ it.skipIf(!enabled)(
     const paraffin = seedV4.materials.find((m) => m.id === "INS-03")!;
     await r.materials.save({
       ...paraffin,
-      totalPrice: seedV4.materials[0].totalPrice,
+      totalPrice: D(paraffin.totalPrice).times(2).toString(),
     });
     expect((await getDoc(ref)).data()!.retailPrice).toBe(first.retailPrice);
     await r.publicCatalog.publishAll();
     expect((await getDoc(ref)).data()!.retailPrice).not.toBe(first.retailPrice);
     expect((await getDoc(ref)).data()!.code).toBe(model.code);
+    await r.models.save({
+      ...model,
+      priceIsCustom: true,
+      customFinalPrice: "25",
+    });
+    expect((await getDoc(ref)).data()!.retailPrice).toBe("25");
+    await r.settings.save({ ...seedV4.settings!, finalPriceRounding: 10 });
+    await r.publicCatalog.publishAll();
+    expect((await getDoc(ref)).data()!.retailPrice).toBe("25");
+    vi.stubGlobal("navigator", { onLine: true });
+    try {
+      const loss = await r.quotes.create(
+        draftQuote(
+          { ...model, priceIsCustom: true, customFinalPrice: "1" },
+          await r.materials.list(),
+          (await r.settings.get())!,
+          1,
+          "0.3",
+          "0",
+          null,
+          "",
+          "editor@example.com",
+          "Menudeo",
+        ),
+      );
+      expect(loss.total).toBe("1");
+      expect(D(loss.profit).lt(0)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
     await r.models.save({ ...model, publicCatalogVisible: false });
     expect((await getDoc(doc(a, "publicCatalog", model.id))).exists()).toBe(
       false,

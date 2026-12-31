@@ -1,3 +1,4 @@
+import { calculateSaleModel } from "../domain/finalPrice";
 import type {
   Quote,
   CandleModel,
@@ -5,7 +6,7 @@ import type {
   Settings,
   Client,
 } from "../domain/types";
-import { calculateModel, controlled, sum } from "../domain/formulas";
+import { controlled, sum } from "../domain/formulas";
 export interface OrderItem {
   model: CandleModel;
   quantity: number;
@@ -61,7 +62,7 @@ export function draftOrderQuote(
       "Selecciona modelos activos y cantidades enteras mayores a cero",
     );
   const calculations = order.map(({ model, quantity }) =>
-    calculateModel(model, materials, margin, iva, quantity),
+    calculateSaleModel(model, materials, settings, margin, iva, quantity),
   );
   const unitPrices = calculations.map((q) => controlled(q.price));
   const itemSubtotals = calculations.map((q) => q.subtotal);

@@ -1,3 +1,4 @@
+import { roundFinalPrice } from "./finalPrice";
 import { expect, it } from "vitest";
 import { seedV4 as s } from "./seedV4";
 import { calculateModel } from "./formulas";
@@ -40,13 +41,15 @@ it("proyecta exclusivamente campos permitidos con precio final de menudeo del do
     ].sort(),
   );
   expect(projected.retailPrice).toBe(
-    calculateModel(
-      model,
-      s.materials,
-      settings.defaultMarginPct,
-      settings.defaultIvaPct,
+    roundFinalPrice(
+      calculateModel(
+        model,
+        s.materials,
+        settings.defaultMarginPct,
+        settings.defaultIvaPct,
+      ).final,
     )
-      .final.toDecimalPlaces(6)
+      .toDecimalPlaces(6)
       .toFixed(),
   );
   expect(projected.description).toBe("");
@@ -122,7 +125,7 @@ it("genera sólo el enlace y mensaje solicitados, y omite pedidos sin teléfono 
   expect(url.hostname).toBe("wa.me");
   expect(url.pathname).toBe("/525500000000");
   expect(url.searchParams.get("text")).toBe(
-    `Hola, me interesa la vela ${model.name} (${model.presentation}) de $32.23. ¿Está disponible?`,
+    `Hola, me interesa la vela ${model.name} (${model.presentation}) de $35.00. ¿Está disponible?`,
   );
   expect(publicOrderUrl(item, "")).toBeNull();
   expect(publicOrderUrl(item, "+525500000000")).toBeNull();

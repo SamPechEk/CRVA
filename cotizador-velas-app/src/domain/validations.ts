@@ -55,7 +55,7 @@ export const materialSchema = z
         message: "Energía usa kWh; mano de obra usa min",
       });
   });
-export const modelSchema = z.object({
+const modelObjectSchema = z.object({
   id,
   code: id,
   name: id,
@@ -78,7 +78,22 @@ export const modelSchema = z.object({
   publicCatalogVisible: z.boolean().optional(),
   publicDescription: z.string().optional(),
   publicSortOrder: z.number().int().optional(),
+  priceIsCustom: z.boolean().optional(),
+  customFinalPrice: numeric
+    .refine((v) => D(v).decimalPlaces() <= 2, "Usa como máximo dos decimales")
+    .nullable()
+    .optional(),
 });
+export const modelSchema = modelObjectSchema.superRefine((model, context) => {
+  if (model.priceIsCustom && model.customFinalPrice == null)
+    context.addIssue({
+      code: "custom",
+      path: ["customFinalPrice"],
+      message: "Captura el precio personalizado",
+    });
+});
+export const modelRecipeSchema = modelObjectSchema.shape.recipeItems;
+export const modelBatchSchema = modelObjectSchema.shape.batchConfig;
 export const tierSchema = z.object({
   id,
   name: id,
@@ -103,6 +118,9 @@ export const settingsSchema = z.object({
   businessLogoPublicId: z.string().nullable(),
   quoteDefaultNotes: z.string(),
   whatsappPedidos: orderWhatsappSchema.optional(),
+  finalPriceRounding: z
+    .union([z.literal(1), z.literal(5), z.literal(10)])
+    .optional(),
 });
 export const clientSchema = z.object({
   id,
@@ -151,8 +169,8 @@ export const quoteSchema = z.object({
         productionSnapshot: z
           .object({
             modelCode: id,
-            recipeItems: modelSchema.shape.recipeItems,
-            batchConfig: modelSchema.shape.batchConfig,
+            recipeItems: modelObjectSchema.shape.recipeItems,
+            batchConfig: modelObjectSchema.shape.batchConfig,
             materialUnits: z.record(z.enum(units)),
           })
           .optional(),
@@ -164,7 +182,13 @@ export const quoteSchema = z.object({
   iva: numeric,
   total: numeric,
   productionCost: numeric,
-  profit: numeric,
+  profit: z.string().refine((v) => {
+    try {
+      return D(v).isFinite();
+    } catch {
+      return false;
+    }
+  }, "Utilidad inválida"),
   businessSnapshot: z.object({ name: z.string(), logoUrl: url }),
   notes: z.string(),
   createdAt: z.string().datetime(),

@@ -1,6 +1,11 @@
 import { z } from "zod";
 import type Decimal from "decimal.js";
-import { modelSchema, numeric, quoteSchema } from "../domain/validations";
+import {
+  modelRecipeSchema,
+  modelBatchSchema,
+  numeric,
+  quoteSchema,
+} from "../domain/validations";
 import {
   units,
   type CandleModel,
@@ -20,8 +25,8 @@ const productionSchema = z.object({
   modelCode: z.string().min(1),
   modelName: z.string().min(1),
   quantity: z.union([z.number(), z.string()]),
-  recipeItems: modelSchema.shape.recipeItems,
-  batchConfig: modelSchema.shape.batchConfig.nullable(),
+  recipeItems: modelRecipeSchema,
+  batchConfig: modelBatchSchema.nullable(),
   materialUnits: z.record(z.enum(units)).optional(),
   resourcePerCandle: z
     .object({ laborMinutes: numeric, energyKwh: numeric })

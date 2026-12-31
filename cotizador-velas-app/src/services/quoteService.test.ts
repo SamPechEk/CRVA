@@ -39,7 +39,7 @@ it("genera un PDF con los dos modelos y el total del pedido", async () => {
   const pdf = (await generatePdf(q)).output();
   expect(pdf).toContain("Modelo A");
   expect(pdf).toContain("Modelo B");
-  expect(pdf).toContain("176.10");
+  expect(pdf).toContain("185.00");
   expect(pdf).not.toContain("Parafina");
 });
 it("conserva la precisión del dominio al sumar modelos, IVA y costos", () => {
@@ -48,15 +48,15 @@ it("conserva la precisión del dominio al sumar modelos, IVA y costos", () => {
     { model: s.models[1], quantity: 3 },
   ]);
   expect(q.items.map((i) => [i.quantity, i.unitPrice, i.subtotal])).toEqual([
-    [2, "32.22619", "64.45"],
-    [3, "29.119524", "87.36"],
+    [2, "34.482759", "68.97"],
+    [3, "30.172414", "90.52"],
   ]);
   expect([q.subtotal, q.iva, q.total, q.productionCost, q.profit]).toEqual([
-    "151.81",
-    "24.29",
-    "176.1",
+    "159.48",
+    "25.52",
+    "185",
     "106.27",
-    "45.54",
+    "53.22",
   ]);
   expect(new Set(q.costBreakdownSnapshot.map((l) => l.modelId))).toEqual(
     new Set([s.models[0].id, s.models[1].id]),

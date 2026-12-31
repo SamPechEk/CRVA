@@ -1,4 +1,4 @@
-import { calculateModel } from "./formulas";
+import { calculateSaleModel } from "./finalPrice";
 import type { CandleModel, Material, Settings } from "./types";
 import {
   publicCatalogItemSchema,
@@ -18,12 +18,7 @@ export function publicPublicationIssues(
   if (!model.imageUrl || !/^https?:\/\//i.test(model.imageUrl))
     issues.push("Falta una fotografía válida");
   try {
-    const value = calculateModel(
-      model,
-      materials,
-      settings.defaultMarginPct,
-      settings.defaultIvaPct,
-    ).final;
+    const value = calculateSaleModel(model, materials, settings).final;
     if (!value.isFinite() || value.toDecimalPlaces(2).lte(0))
       issues.push("El precio de menudeo debe ser mayor que $0.00");
   } catch {
@@ -39,12 +34,7 @@ export function projectPublicModel(
 ) {
   const issues = publicPublicationIssues(model, materials, settings);
   if (issues.length) throw Error(`${model.name}: ${issues.join(". ")}`);
-  const price = calculateModel(
-    model,
-    materials,
-    settings.defaultMarginPct,
-    settings.defaultIvaPct,
-  ).final;
+  const price = calculateSaleModel(model, materials, settings).final;
   return publicCatalogItemSchema.parse({
     modelId: model.id,
     code: model.code,

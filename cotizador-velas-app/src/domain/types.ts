@@ -58,6 +58,8 @@ export interface CandleModel {
   publicCatalogVisible?: boolean;
   publicDescription?: string;
   publicSortOrder?: number;
+  priceIsCustom?: boolean;
+  customFinalPrice?: Num | null;
 }
 export interface PricingTier {
   id: string;
@@ -88,6 +90,7 @@ export interface Settings {
   businessLogoPublicId: string | null;
   quoteDefaultNotes: string;
   whatsappPedidos?: string;
+  finalPriceRounding?: 1 | 5 | 10;
 }
 export interface Client {
   id: string;

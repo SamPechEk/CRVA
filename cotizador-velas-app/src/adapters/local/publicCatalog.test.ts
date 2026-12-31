@@ -1,3 +1,4 @@
+import { D } from "../../domain/formulas";
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from "vitest";
 import { localRepositories } from "./local.adapter";
@@ -6,7 +7,7 @@ import {
   publicCatalogLocalKey,
 } from "./publicCatalog.adapter";
 import { seedV4 as s } from "../../domain/seedV4";
-import { calculateModel } from "../../domain/formulas";
+import { calculateSaleModel } from "../../domain/finalPrice";
 const photo =
   "https://res.cloudinary.com/a7eswewo/image/upload/v1797789186/fanxrwuxcwq2wtd1ktw3.webp";
 beforeEach(() => localStorage.clear());
@@ -43,7 +44,7 @@ it("sincroniza foto, texto y orden; recalcula al actualizar y elimina al ocultar
   const paraffin = s.materials.find((m) => m.id === "INS-03")!;
   await r.materials.save({
     ...paraffin,
-    totalPrice: s.materials[0].totalPrice,
+    totalPrice: D(paraffin.totalPrice).times(2).toString(),
   });
   expect((await localPublicCatalogReader.load()).items[0].retailPrice).toBe(
     previous,
@@ -51,12 +52,7 @@ it("sincroniza foto, texto y orden; recalcula al actualizar y elimina al ocultar
   await r.publicCatalog.publishAll();
   data = await localPublicCatalogReader.load();
   expect(data.items[0].retailPrice).toBe(
-    calculateModel(
-      model,
-      await r.materials.list(),
-      s.settings!.defaultMarginPct,
-      s.settings!.defaultIvaPct,
-    )
+    calculateSaleModel(model, await r.materials.list(), s.settings!)
       .final.toDecimalPlaces(6)
       .toFixed(),
   );
