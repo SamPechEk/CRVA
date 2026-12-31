@@ -1,3 +1,4 @@
+import { calculateSaleModel } from "../domain/finalPrice";
 // @vitest-environment jsdom
 import { beforeEach, it, expect, vi, afterEach } from "vitest";
 import {
@@ -12,7 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import { WorkspaceProvider } from "../hooks/useWorkspace";
 import { seedV4 } from "../domain/seedV4";
-import { calculateModel, D, money, pct, sum } from "../domain/formulas";
+import { D, money, pct, sum } from "../domain/formulas";
 import { localRepositories } from "../adapters/local/local.adapter";
 vi.mock("../components/charts/Charts", () => ({
   Bars: () => null,
@@ -110,7 +111,7 @@ it("cotiza varios modelos, sugiere tarifa por el total y conserva el pedido guar
     [seedV4.models[0].id, 20],
     [seedV4.models[1].id, 15],
   ]);
-  expect(saved.subtotal).toBe("1081.32");
+  expect(saved.subtotal).toBe("1150");
   fireEvent.click(screen.getByRole("button", { name: "Vista cliente" }));
   const dialog = await screen.findByRole("dialog");
   expect(dialog.textContent).toContain(seedV4.models[0].name);
@@ -173,16 +174,18 @@ it("sincroniza el acordeón, los diez KPI y el desglose sin duplicar insumos com
   fireEvent.change(screen.getByLabelText("Cantidad del modelo 2"), {
     target: { value: "3" },
   });
-  const first = calculateModel(
+  const first = calculateSaleModel(
     seedV4.models[0],
     seedV4.materials,
+    seedV4.settings!,
     "0.3",
     "0.16",
     2,
   );
-  const second = calculateModel(
+  const second = calculateSaleModel(
     seedV4.models[1],
     seedV4.materials,
+    seedV4.settings!,
     "0.3",
     "0.16",
     3,
@@ -204,7 +207,7 @@ it("sincroniza el acordeón, los diez KPI y el desglose sin duplicar insumos com
   expect(kpi("Recargo sobre costo").textContent).toContain(
     pct(profit.div(investment)),
   );
-  expect(kpi("Recargo sobre costo").textContent).toContain("42.86%");
+  expect(profit.div(investment).gt(D("0.3").div("0.7"))).toBe(true);
   const ids = new Set(
     [...first.lines, ...second.lines]
       .filter((line) => D(line.quantityPerCandle).gt(0))
@@ -261,7 +264,7 @@ it("mantiene los totales exactos de diez velas y evita NaN en un pedido sin cost
   });
   expect(
     screen.getByRole("article", { name: "Resumen del pedido" }).textContent,
-  ).toContain("$322.26");
+  ).toContain("$350.00");
 });
 it("limita la lista al cuarto modelo y conserva la selección al eliminar otro renglón", () => {
   mount(<CotizadorPage />);

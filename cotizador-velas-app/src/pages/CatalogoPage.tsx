@@ -1,3 +1,4 @@
+import { calculateSaleModel } from "../domain/finalPrice";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Copy, RefreshCw, ExternalLink } from "lucide-react";
@@ -9,6 +10,7 @@ import {
   suggestedDose,
   D,
   money,
+  pct,
   sum,
   controlled,
 } from "../domain/formulas";
@@ -145,12 +147,7 @@ export default function CatalogoPage() {
             data!.materials,
             s,
           );
-          const c = calculateModel(
-            m,
-            data!.materials,
-            s.defaultMarginPct,
-            s.defaultIvaPct,
-          );
+          const c = calculateSaleModel(m, data!.materials, s);
           return (
             <article key={m.id} className="model-card">
               <CandleMedia
@@ -166,14 +163,21 @@ export default function CatalogoPage() {
                 )}
                 <h2>{m.name.replace(m.code + " ", "")}</h2>
                 <p>{m.presentation}</p>
-                <div className="model-prices">
+                <div className="model-prices" style={{ flexWrap: "wrap" }}>
                   <span>
                     Costo <b>{money(c.cost)}</b>
+                  </span>
+                  <span>
+                    Precio calculado <b>{money(c.calculatedPrice)}</b>
                   </span>
                   <span>
                     Precio final <b>{money(c.final)}</b>
                   </span>
                 </div>
+                <span className="badge">
+                  {c.priceIsCustom ? "Personalizado" : "Automático"}
+                </span>
+                {c.priceIsCustom && <small>{priceComparison(c)}</small>}
                 <div className="actions">
                   <button
                     className="secondary"
@@ -293,12 +297,7 @@ export default function CatalogoPage() {
           ]}
         >
           {models.map((m) => {
-            const c = calculateModel(
-              m,
-              data!.materials,
-              s.defaultMarginPct,
-              s.defaultIvaPct,
-            );
+            const c = calculateSaleModel(m, data!.materials, s);
             return (
               <tr key={m.id}>
                 <td>{m.name}</td>
@@ -349,7 +348,8 @@ export default function CatalogoPage() {
                             return k === "cost"
                               ? c.cost
                               : k === "final"
-                                ? c.final
+                                ? calculateSaleModel(m, data!.materials, s)
+                                    .final
                                 : c.categories[k as keyof typeof c.categories];
                           }),
                         ).div(models.length),
@@ -418,6 +418,10 @@ function ModelEditor({
         { modelId: m.id, materialId: id, quantityPerCandle: q },
       ],
     });
+  let sale: ReturnType<typeof calculateSaleModel> | null = null;
+  try {
+    sale = calculateSaleModel(m, materials, settings);
+  } catch {}
   let c;
   try {
     c = calculateModel(
@@ -700,9 +704,61 @@ function ModelEditor({
           </>
         )}
         {c && (
-          <div className="editor-total">
-            Costo por vela <b>{money(c.cost)}</b>
-          </div>
+          <>
+            <div className="editor-total">
+              Costo por vela <b>{money(c.cost)}</b>
+            </div>
+            <div className="fields two">
+              <Field label="Precio calculado (solo lectura)">
+                <input readOnly value={money(c.final)} />
+              </Field>
+              <Field label="Precio final (MXN)">
+                <NumberInput
+                  min="0"
+                  step="0.01"
+                  required
+                  value={
+                    m.priceIsCustom
+                      ? (m.customFinalPrice ?? "")
+                      : (sale?.final.toString() ?? "")
+                  }
+                  onChange={(event) =>
+                    setM({
+                      ...m,
+                      priceIsCustom: true,
+                      customFinalPrice: event.target.value,
+                    })
+                  }
+                />
+              </Field>
+            </div>
+            <span className="badge">
+              {m.priceIsCustom ? "Personalizado" : "Automático"}
+            </span>
+            {m.priceIsCustom && (
+              <>
+                {sale && <p>{priceComparison(sale)}</p>}
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() =>
+                    setM({ ...m, priceIsCustom: false, customFinalPrice: null })
+                  }
+                >
+                  Volver al automático
+                </button>
+              </>
+            )}
+            {sale?.priceIsCustom &&
+              (sale.belowCost || sale.belowMinimumMargin) && (
+                <Alert>
+                  {sale.belowCost
+                    ? "El precio personalizado sin IVA está por debajo del costo total del modelo."
+                    : `El margen efectivo del precio personalizado (${pct(sale.actualMargin)}) está por debajo del Margen inicial (${pct(settings.defaultMarginPct)}), usado como mínimo.`}{" "}
+                  Puedes guardarlo; revisa su rentabilidad antes de vender.
+                </Alert>
+              )}
+          </>
         )}
         {a.feedback}
         {m.publicCatalogVisible && publicationIssues.length > 0 && (
@@ -715,6 +771,7 @@ function ModelEditor({
           <button
             disabled={
               a.busy ||
+              (!!m.priceIsCustom && !sale) ||
               (!!m.publicCatalogVisible && publicationIssues.length > 0)
             }
           >
@@ -727,4 +784,8 @@ function ModelEditor({
       </form>
     </Modal>
   );
+}
+
+function priceComparison(sale: ReturnType<typeof calculateSaleModel>) {
+  return `Personalizado ${money(sale.final)} · Calculado ${money(sale.calculatedPrice)} (${sale.difference.gte(0) ? "+" : "-"}${money(sale.difference.abs())})`;
 }

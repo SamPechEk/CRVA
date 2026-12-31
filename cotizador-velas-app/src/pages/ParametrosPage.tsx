@@ -118,6 +118,26 @@ export default function ParametrosPage() {
         </section>
         <section className="panel">
           <h2>Criterios de cálculo</h2>
+          <Field label="Redondeo del precio final">
+            <select
+              value={s.finalPriceRounding ?? 5}
+              onChange={(event) =>
+                setS({
+                  ...s,
+                  finalPriceRounding: Number(event.target.value) as 1 | 5 | 10,
+                })
+              }
+            >
+              <option value={1}>Al peso ($1)</option>
+              <option value={5}>A $5</option>
+              <option value={10}>A $10</option>
+            </select>
+          </Field>
+          <p>
+            Se redondea hacia arriba después del IVA. Al guardar se recalculan
+            los automáticos; los personalizados se conservan. Actualiza el
+            catálogo público para republicar sus precios.
+          </p>
           <div className="fields two">
             <Field label="Margen inicial">
               <select

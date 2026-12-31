@@ -1,3 +1,4 @@
+import { calculateSaleModel } from "../domain/finalPrice";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -16,14 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCatalogData } from "../hooks/useCatalogData";
 import { useClients } from "../hooks/useClients";
 import { useWorkspace } from "../hooks/useWorkspace";
-import {
-  calculateModel,
-  D,
-  money,
-  pct,
-  effectiveTiers,
-  sum,
-} from "../domain/formulas";
+import { D, money, pct, effectiveTiers, sum } from "../domain/formulas";
 import { draftOrderQuote } from "../services/quoteService";
 import { whatsappUrl } from "../services/whatsappService";
 import { services } from "../services/container";
@@ -113,9 +107,10 @@ export default function CotizadorPage() {
     () =>
       selectedModels.map((selected, index) =>
         selected
-          ? calculateModel(
+          ? calculateSaleModel(
               selected,
               data!.materials,
+              data!.settings!,
               w.margin,
               w.iva,
               Number.isSafeInteger(rows[index].quantity) &&
@@ -505,6 +500,13 @@ export default function CotizadorPage() {
               </button>
             </Alert>
           )}
+          {selectedModels.some((model) => model?.priceIsCustom) && (
+            <Alert>
+              Los modelos con precio personalizado conservan su precio final con
+              IVA. El margen seleccionado se aplica a los automáticos; los KPI
+              muestran el margen efectivo de venta.
+            </Alert>
+          )}
           <Field label="Notas para el cliente">
             <textarea
               value={notes}
@@ -578,7 +580,7 @@ export default function CotizadorPage() {
             <Kpi
               label="Utilidad por vela"
               value={q ? money(q.profit) : "—"}
-              detail={"Margen bruto de " + pct(w.margin)}
+              detail={"Margen efectivo de " + (q ? pct(q.actualMargin) : "—")}
             />
             <Kpi label="Precio sin IVA" value={q ? money(q.price) : "—"} />
             <Kpi label="IVA por vela" value={q ? money(q.tax) : "—"} />
@@ -742,7 +744,7 @@ export default function CotizadorPage() {
               "Por vela",
               "Unitario",
               "Costo por vela",
-              "Utilidad por vela",
+              "Utilidad calculada (receta)",
             ]}
           >
             {q.lines

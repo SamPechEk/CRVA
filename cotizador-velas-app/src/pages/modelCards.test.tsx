@@ -9,7 +9,8 @@ import {
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { seedV4 } from "../domain/seedV4";
-import { calculateModel, money } from "../domain/formulas";
+import { money } from "../domain/formulas";
+import { calculateSaleModel } from "../domain/finalPrice";
 vi.mock("../services/container", () => ({
   services: { media: { getOptimizedUrl: (url: string) => url } },
 }));
@@ -33,12 +34,7 @@ it("renderiza foto y placeholder junto con nombre, presentación, costos, precio
   const cards = container.querySelectorAll("article.model-card");
   for (const [index, model] of catalog.models.entries()) {
     const card = within(cards[index] as HTMLElement);
-    const c = calculateModel(
-      model,
-      catalog.materials,
-      catalog.settings!.defaultMarginPct,
-      catalog.settings!.defaultIvaPct,
-    );
+    const c = calculateSaleModel(model, catalog.materials, catalog.settings!);
     expect(
       card.getByRole("heading", {
         name: model.name.replace(model.code + " ", ""),
@@ -47,6 +43,7 @@ it("renderiza foto y placeholder junto con nombre, presentación, costos, precio
     expect(card.getByText(model.presentation)).toBeDefined();
     expect(card.getByText(money(c.cost))).toBeDefined();
     expect(card.getByText(money(c.final))).toBeDefined();
+    expect(card.getByText(money(c.calculatedPrice))).toBeDefined();
     expect(card.getByRole("button", { name: "Editar receta" })).toBeDefined();
     expect(card.getByRole("button", { name: "Desactivar" })).toBeDefined();
     expect(

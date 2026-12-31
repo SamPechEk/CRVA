@@ -94,7 +94,7 @@ it("abre /catalogo sin login, filtra y ordena sólo tarjetas públicas con foto 
   });
   expect(screen.queryByRole("heading", { name: s.models[0].name })).toBeNull();
   expect(screen.getByText(s.models[1].presentation)).toBeDefined();
-  expect(screen.getByText("$29.12")).toBeDefined();
+  expect(screen.getByText("$30.00")).toBeDefined();
   expect(screen.queryByRole("link", { name: "Pedir por WhatsApp" })).toBeNull();
   await waitFor(() =>
     expect(document.title).toBe("Velas artesanales · Catálogo"),
@@ -113,7 +113,7 @@ it("muestra enlaces sólo con teléfono válido y mantiene detalles si falla una
   const image = screen.getByRole("img", { name: s.models[1].name });
   fireEvent.error(image);
   expect(screen.getByText(s.models[1].presentation)).toBeDefined();
-  expect(screen.getByText("$29.12")).toBeDefined();
+  expect(screen.getByText("$30.00")).toBeDefined();
   expect(screen.getByLabelText("Sin fotografía")).toBeDefined();
 });
 it("presenta carga, error con reintento y catálogo vacío", async () => {
