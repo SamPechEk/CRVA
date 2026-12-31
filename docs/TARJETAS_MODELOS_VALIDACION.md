@@ -42,3 +42,11 @@ Resumen no contiene botones de acción que necesiten sustitución: sus selectore
 El control de Chrome funcionó en esta entrega. Se revisó la pantalla local usando el modo demo existente y sus cuatro modelos v4: no se inventaron materiales ni se escribieron datos de producción. Se verificaron las tarjetas en escritorio oscuro y móvil claro, se volvió al tema oscuro original y se restableció el viewport. En escritorio se midieron ancho útil y scroll de 1521 px, sin desbordamiento. Se inspeccionaron foco, nombres accesibles, tooltips y áreas táctiles a partir del DOM renderizado.
 
 Las comprobaciones de precios, publicación y persistencia usan los repositorios locales de las pruebas y los cálculos existentes; no se modificaron datos reales para ensayar publicación, duplicado o desactivación.
+
+## Publicación y verificación en producción
+
+Con la autorización posterior de desplegar y sincronizar GitHub, se publicó únicamente Firebase Hosting del proyecto `crva-dcb50`. No se desplegaron reglas ni índices y no se modificaron documentos de negocio durante la revisión.
+
+En Chrome se comprobaron las siete tarjetas reales de `/modelos`: miniatura y cuerpo visibles juntos en el modelo con foto, etiqueta Personalizado y diferencia sólo dentro del detalle. El ojo de un modelo incompleto abrió la lista de faltantes sin guardar. En móvil de 375 × 812 px, el ancho útil y `scrollWidth` fueron ambos de 360 px y el ojo conservó 44 px de altura. Se restableció el viewport al finalizar.
+
+Las rutas `/`, `/modelos`, `/catalogo`, `/manual` e `/insumos` devolvieron HTTP 200 y el mismo `index.html` de la compilación local, con `Cache-Control: no-cache`. Los trece archivos de `dist/assets` coincidieron byte por byte con los publicados; los assets conservan caché larga `immutable`.
