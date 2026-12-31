@@ -70,3 +70,11 @@ El único archivo funcional modificado fue `firebase.json`: la regla general est
 | Pruebas y compilación | `npm test`: 99 aprobadas y cuatro de emulador omitidas. `npm run build`: aprobado, incluidas las verificaciones del manual, demostración pública y aislamiento de módulos privados. Las reglas de Firestore no cambian. |
 
 `no-cache` permite almacenar el HTML, pero exige validarlo antes de reutilizarlo. Un navegador que conserve una respuesta anterior bajo el antiguo `max-age=3600` puede seguir usándola hasta que venza su plazo original: ninguna cabecera nueva puede modificar una respuesta local que todavía no vuelve a consultar al servidor. Tras obtener la nueva política, las visitas posteriores revalidan sin borrar caché manualmente. La evidencia HTTP detallada queda en `.firebase/catalog-cache-verification.json`, fuera de Git.
+
+### Precio final automático y personalizado
+
+Se añade una capa Decimal independiente sobre la receta intacta: redondeo siempre hacia arriba a $1/$5/$10 (predeterminado $5), precio manual fijo y regreso a automático. **Margen inicial** se usa como mínimo para advertir sobre personalizados. Precio calculado queda interno y visible como referencia; catálogo y nuevas cotizaciones usan el precio de venta con IVA, cuyo impuesto se desglosa sin duplicarlo. Los snapshots anteriores permanecen iguales. El manual compartido y el libro exportado se actualizan.
+
+`npm test`: **117 aprobadas**, cuatro pruebas de emulador omitidas en esa ejecución. `npm run test:rules`: **cuatro aprobadas**, incluidos campos nuevos, conservación del personalizado al cambiar redondeo y guardado de una cotización con pérdida. `npm run build`: aprobado, con manual sincronizado y auditoría pública sin módulos privados. No se modificaron las fórmulas de receta ni las reglas.
+
+Se publicó sólo Hosting y se verificaron cinco rutas y los 13 recursos de producción. No había modelos públicos visibles durante la comprobación, por lo que no fue necesario actualizar documentos públicos. El reporte de campos, archivos y los ocho criterios está en [PRECIOS_FINALES_VALIDACION.md](../docs/PRECIOS_FINALES_VALIDACION.md).

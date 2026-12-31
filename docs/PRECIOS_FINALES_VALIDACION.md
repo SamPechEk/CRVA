@@ -39,3 +39,9 @@ Se actualizan las pruebas de dominio, repositorio local, adaptador Firebase en e
 | 8. Regresiones | `npm test`: **117 aprobadas**, cuatro de emulador omitidas en esa ejecución. `npm run test:rules`: **cuatro aprobadas**. `npm run build`: aprobado, incluidos TypeScript, manual, demostración pública y auditoría de módulos privados. |
 
 La prueba de snapshot conserva su objeto completo tras cambiar parámetros e insumos; duplicar conserva los importes capturados. Los datos antiguos sin campos nuevos se leen como automáticos y el respaldo conserva los personalizados. El libro Excel mantiene el calculado original, añade el precio final y usa éste en los totales y precios unitarios de su hoja Cotizador. La validación de interfaz usa jsdom; no equivale a una inspección visual manual del navegador.
+
+## Publicación
+
+Se publicó únicamente Hosting en `crva-dcb50`. `/`, `/modelos`, `/parametros`, `/catalogo` y `/manual` devolvieron HTTP 200 con el HTML compilado y `no-cache`. Los 13 recursos de `/assets/` coincidieron byte a byte con `dist/` y conservaron caché larga con `immutable`.
+
+La comprobación de los precios públicos actuales encontró **cero modelos visibles**, por lo que no se escribió ningún precio ni se activó ningún producto. Las próximas publicaciones desde Modelos usarán la nueva capa. No se ejecutó ninguna migración, no se modificaron modelos privados ni cotizaciones guardadas y no se publicaron reglas o índices nuevos. Evidencia local excluida de Git: `.firebase/final-price-hosting-verification.json` y `.firebase/final-price-publication.json`.
