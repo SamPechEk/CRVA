@@ -1,42 +1,42 @@
-import { useEffect, useMemo, useState } from "react";
 import {
-  Flame,
-  Printer,
-  Search,
+  BookOpen,
   Calculator,
-  Shapes,
-  Package,
   ChartNoAxesCombined,
   ChartPie,
-  History,
-  Users,
-  Settings,
-  BookOpen,
-  Sun,
-  Moon,
-  WifiOff,
-  LogOut,
-  Plus,
   ChevronDown,
   ChevronUp,
-  Trash2,
-  Download,
-  MessageCircle,
-  Save,
   Copy,
-  Upload,
+  Download,
+  Flame,
+  History,
+  LogOut,
+  MessageCircle,
+  Moon,
+  Package,
+  Plus,
+  Printer,
+  Save,
+  Search,
+  Settings,
+  Shapes,
   ShoppingBag,
+  Sun,
+  Trash2,
+  Upload,
+  Users,
+  WifiOff,
 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Table } from "../components/common/UI";
 import {
-  manualTitle,
-  manualSubtitle,
-  manualSections,
   flattenManualSections,
   manualDiagrams,
+  manualSections,
+  manualSubtitle,
+  manualTitle,
 } from "../manual/content";
 import type { ManualBlock, ManualSection } from "../manual/model";
 import { ProcessDiagram } from "../manual/ProcessDiagram";
-import { Table } from "../components/common/UI";
 const icons = {
   Calculator,
   Shapes,
@@ -194,7 +194,10 @@ export default function ManualPage() {
         <h1>{manualTitle}</h1>
         <p className="manual-subtitle">{manualSubtitle}</p>
         <div className="manual-controls print:hidden">
-          <button onClick={() => window.print()}>
+          <button
+            onClick={() => window.print()}
+            title="Imprimir / Guardar como PDF"
+          >
             <Printer size={18} />
             Imprimir / Guardar como PDF
           </button>

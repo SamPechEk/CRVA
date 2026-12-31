@@ -1,43 +1,44 @@
-import { calculateSaleModel } from "../domain/finalPrice";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import {
-  Eye,
+  ChevronDown,
+  ChevronUp,
   Download,
-  Save,
+  FileSearch,
   Flame,
   MessageCircle,
   Plus,
-  Trash2,
-  ChevronDown,
-  ChevronUp,
+  Save,
   ShoppingBag,
+  Trash2,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ClientPreview } from "../components/common/ClientPreviewModal";
+import { IconAction } from "../components/common/IconAction";
+import {
+  Alert,
+  Empty,
+  Field,
+  Kpi,
+  NumberInput,
+  Table,
+  useAction,
+} from "../components/common/UI";
+import { calculateSaleModel } from "../domain/finalPrice";
+import { D, effectiveTiers, money, pct, sum } from "../domain/formulas";
+import type { Quote } from "../domain/types";
 import { useCatalogData } from "../hooks/useCatalogData";
 import { useClients } from "../hooks/useClients";
 import { useWorkspace } from "../hooks/useWorkspace";
-import { D, money, pct, effectiveTiers, sum } from "../domain/formulas";
-import { draftOrderQuote } from "../services/quoteService";
-import { whatsappUrl } from "../services/whatsappService";
 import { services } from "../services/container";
-import { ClientPreview } from "../components/common/ClientPreviewModal";
+import { draftOrderQuote } from "../services/quoteService";
 import {
-  Field,
-  NumberInput,
-  Kpi,
-  Table,
-  Alert,
-  Empty,
-  useAction,
-} from "../components/common/UI";
-import type { Quote } from "../domain/types";
-import {
-  readQuoteDraft,
-  saveQuoteDraft,
   draftShoppingSource,
   prepareShoppingTransfer,
+  readQuoteDraft,
+  saveQuoteDraft,
 } from "../services/shoppingService";
+import { whatsappUrl } from "../services/whatsappService";
 export default function CotizadorPage() {
   const navigate = useNavigate();
   const restored = useMemo(() => readQuoteDraft(), []);
@@ -236,8 +237,9 @@ export default function CotizadorPage() {
           className="secondary"
           onClick={() => setPreview(true)}
           disabled={!valid}
+          title="Vista cliente"
         >
-          <Eye size={17} />
+          <FileSearch size={18} aria-hidden="true" />
           Vista cliente
         </button>
       </div>
@@ -274,6 +276,10 @@ export default function CotizadorPage() {
                       aria-controls={"quote-item-" + row.key}
                       onClick={() =>
                         expanded ? setActiveItemIndex(null) : inspectItem(index)
+                      }
+                      title={
+                        (expanded ? "Contraer modelo " : "Expandir modelo ") +
+                        (index + 1)
                       }
                     >
                       <span className="quote-item-name">
@@ -402,22 +408,21 @@ export default function CotizadorPage() {
                           </b>
                         </span>
                       </div>
-                      <button
-                        className="text-button"
+                      <IconAction
+                        label={"Quitar modelo " + (index + 1)}
                         disabled={rows.length === 1}
-                        aria-label={"Quitar modelo " + (index + 1)}
                         onClick={() => removeItem(index)}
                       >
-                        <Trash2 size={16} /> Quitar modelo
-                      </button>
+                        <Trash2 size={18} />
+                      </IconAction>
                     </div>
                   )}
                 </article>
               );
             })}
           </div>
-          <button
-            className="secondary add-quote-model"
+          <IconAction
+            label="Agregar modelo"
             disabled={rows.length >= models.length}
             onClick={() => {
               const next = models.find(
@@ -434,8 +439,8 @@ export default function CotizadorPage() {
               }
             }}
           >
-            <Plus size={17} /> Agregar modelo
-          </button>
+            <Plus size={18} />
+          </IconAction>
           <p className="quote-order-count">
             {valid ? quantity : "—"} piezas en el pedido · {rows.length}{" "}
             {rows.length === 1 ? "modelo" : "modelos"}

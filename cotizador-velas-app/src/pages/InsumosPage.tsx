@@ -1,18 +1,19 @@
+import { Archive, Pencil, Plus, Save, Search, X } from "lucide-react";
 import { useState } from "react";
-import { Plus, Search } from "lucide-react";
-import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
-import { categories, units, type Material } from "../domain/types";
-import { unitCost, sum, money, D, controlled } from "../domain/formulas";
-import { services } from "../services/container";
-import { materialSchema } from "../domain/validations";
+import { IconAction } from "../components/common/IconAction";
 import {
   Field,
-  NumberInput,
   Kpi,
-  Table,
   Modal,
+  NumberInput,
+  Table,
   useAction,
 } from "../components/common/UI";
+import { D, controlled, money, sum, unitCost } from "../domain/formulas";
+import { categories, units, type Material } from "../domain/types";
+import { materialSchema } from "../domain/validations";
+import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
+import { services } from "../services/container";
 export default function InsumosPage() {
   const { data } = useCatalogData(),
     refresh = useRefresh(),
@@ -50,10 +51,9 @@ export default function InsumosPage() {
           <h1>Tus insumos, en orden.</h1>
           <p>Actualiza una compra y todos tus cálculos se ajustan.</p>
         </div>
-        <button onClick={create}>
+        <IconAction label="Nuevo insumo" className="primary" onClick={create}>
           <Plus size={18} />
-          Nuevo insumo
-        </button>
+        </IconAction>
       </div>
       <div className="kpi-grid compact">
         <Kpi
@@ -115,14 +115,12 @@ export default function InsumosPage() {
               </td>
               <td>
                 <div className="actions">
-                  <button
-                    className="text-button"
-                    onClick={() => setEdit({ ...m })}
-                  >
-                    Editar
-                  </button>
-                  <button
-                    className="text-button danger"
+                  <IconAction label="Editar" onClick={() => setEdit({ ...m })}>
+                    <Pencil size={18} />
+                  </IconAction>
+                  <IconAction
+                    label="Desactivar"
+                    className="danger"
                     disabled={a.busy}
                     onClick={() => {
                       if (confirm("¿Desactivar " + m.name + "?"))
@@ -132,8 +130,8 @@ export default function InsumosPage() {
                         });
                     }}
                   >
-                    Desactivar
-                  </button>
+                    <Archive size={18} />
+                  </IconAction>
                 </div>
               </td>
             </tr>
@@ -275,8 +273,16 @@ function MaterialEditor({
           )}
         {a.feedback}
         <div className="actions">
-          <button disabled={a.busy}>Guardar insumo</button>
-          <button className="secondary" type="button" onClick={onClose}>
+          <button disabled={a.busy} title="Guardar insumo">
+            <Save size={18} aria-hidden="true" /> Guardar insumo
+          </button>
+          <button
+            className="secondary"
+            type="button"
+            onClick={onClose}
+            title="Cancelar"
+          >
+            <X size={18} aria-hidden="true" />
             Cancelar
           </button>
         </div>

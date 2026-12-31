@@ -1,6 +1,9 @@
+import { Download, MessageCircle } from "lucide-react";
+import { ClipboardCopy } from "lucide-react";
 import type { Quote } from "../../domain/types";
 import { commercialQuote } from "../../services/commercial";
-import { whatsappUrl, whatsappText } from "../../services/whatsappService";
+import { whatsappText, whatsappUrl } from "../../services/whatsappService";
+import { IconAction } from "./IconAction";
 import { Modal, Table, useAction } from "./UI";
 export function ClientPreview({
   quote,
@@ -85,7 +88,9 @@ export function ClientPreview({
               "PDF descargado",
             )
           }
+          title="Descargar PDF"
         >
+          <Download size={18} aria-hidden="true" />
           Descargar PDF
         </button>
         <a
@@ -93,11 +98,13 @@ export function ClientPreview({
           href={whatsappUrl(quote)}
           target="_blank"
           rel="noreferrer"
+          title="WhatsApp"
         >
+          <MessageCircle size={18} aria-hidden="true" />
           WhatsApp
         </a>
-        <button
-          className="secondary"
+        <IconAction
+          label="Copiar texto"
           onClick={() =>
             a.run(
               () => navigator.clipboard.writeText(whatsappText(quote)),
@@ -105,8 +112,8 @@ export function ClientPreview({
             )
           }
         >
-          Copiar texto
-        </button>
+          <ClipboardCopy size={18} />
+        </IconAction>
       </div>
     </Modal>
   );

@@ -1,40 +1,41 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
 import {
-  ShoppingBag,
-  Plus,
-  Trash2,
-  X,
-  Copy,
-  Printer,
   ArrowLeft,
+  ClipboardCopy,
   Clock,
+  Eraser,
+  Plus,
+  Printer,
+  ShoppingBag,
+  Trash2,
   Zap,
 } from "lucide-react";
-import { useCatalogData } from "../hooks/useCatalogData";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { IconAction } from "../components/common/IconAction";
 import { Alert, Empty, Field, Kpi, useAction } from "../components/common/UI";
 import { QuoteImportModal } from "../components/shopping/QuoteImportModal";
 import { ShoppingMaterialTable } from "../components/shopping/ShoppingMaterialTable";
+import { D, money } from "../domain/formulas";
 import {
   calculateShoppingList,
   convertShoppingQuantity,
   type ShoppingLine,
 } from "../domain/shoppingList";
-import { D, money } from "../domain/formulas";
 import type { Quote } from "../domain/types";
+import { useCatalogData } from "../hooks/useCatalogData";
 import {
-  readShoppingState,
-  saveShoppingState,
-  emptyShoppingState,
-  readShoppingTransfer,
   applyShoppingTransfer,
+  emptyShoppingState,
   productionItem,
   quoteShoppingSource,
+  readShoppingState,
+  readShoppingTransfer,
+  saveShoppingState,
+  shoppingDuration,
   shoppingLineSignature,
+  shoppingQuantity,
   shoppingSourceNotices,
   shoppingText,
-  shoppingQuantity,
-  shoppingDuration,
   type ShoppingState,
 } from "../services/shoppingService";
 
@@ -220,14 +221,18 @@ export default function ComprasPage() {
           <h1>Tu lista de compras.</h1>
           <p>Reúne lo que necesitas y compra presentaciones completas.</p>
         </div>
-        <Link className="button secondary" to="/">
+        <Link
+          className="button secondary icon-action"
+          aria-label="Volver al cotizador"
+          title="Volver al cotizador"
+          to="/"
+        >
           <ArrowLeft size={17} />
-          Volver al cotizador
         </Link>
       </div>
       <div className="shopping-actions shopping-screen-only">
-        <button
-          className="secondary"
+        <IconAction
+          label="Copiar para WhatsApp"
           disabled={!valid || action.busy}
           onClick={() =>
             action.run(
@@ -239,9 +244,8 @@ export default function ComprasPage() {
             )
           }
         >
-          <Copy size={17} />
-          Copiar para WhatsApp
-        </button>
+          <ClipboardCopy size={18} />
+        </IconAction>
         <button disabled={!valid} onClick={() => window.print()}>
           <Printer size={17} />
           Imprimir / Guardar PDF
@@ -304,8 +308,9 @@ export default function ComprasPage() {
                         ),
                       }))
                     }
+                    title={"Quitar origen " + source.label}
                   >
-                    <X size={14} />
+                    <Trash2 size={16} />
                   </button>
                 </span>
               ))}
@@ -323,7 +328,9 @@ export default function ComprasPage() {
                   handledTransfers: current.handledTransfers,
                 }))
               }
+              title="Limpiar todo"
             >
+              <Eraser size={18} aria-hidden="true" />
               Limpiar todo
             </button>
           </div>
@@ -409,6 +416,7 @@ export default function ComprasPage() {
                               .filter((s) => s.items.length),
                           }))
                         }
+                        title={`Quitar ${item.modelName} de ${source.label}`}
                       >
                         <Trash2 size={17} />
                       </button>
@@ -418,8 +426,8 @@ export default function ComprasPage() {
               </div>
             ))}
           </div>
-          <button
-            className="secondary"
+          <IconAction
+            label="Agregar modelo"
             disabled={
               !data.models.some(
                 (m) =>
@@ -430,9 +438,8 @@ export default function ComprasPage() {
             }
             onClick={addModel}
           >
-            <Plus size={17} />
-            Agregar modelo
-          </button>
+            <Plus size={18} />
+          </IconAction>
           {!allItems.length && (
             <p className="shopping-hint">
               Agrega un modelo o importa cotizaciones. Puedes combinar pedidos

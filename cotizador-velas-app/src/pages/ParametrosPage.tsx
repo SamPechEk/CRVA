@@ -1,21 +1,23 @@
-import { useState } from "react";
-import { saveAs } from "file-saver";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
-import { useWorkspace } from "../hooks/useWorkspace";
-import { settingsSchema, backupSchema } from "../domain/validations";
-import { D, pct } from "../domain/formulas";
-import type { Backup } from "../domain/types";
-import { services } from "../services/container";
-import { orderWhatsappSchema } from "../domain/publicCatalog";
+import { saveAs } from "file-saver";
+import { Save, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { IconAction } from "../components/common/IconAction";
 import {
+  Alert,
   Field,
-  NumberInput,
   ImageUploader,
   Modal,
-  Alert,
+  NumberInput,
   useAction,
 } from "../components/common/UI";
+import { D, pct } from "../domain/formulas";
+import { orderWhatsappSchema } from "../domain/publicCatalog";
+import type { Backup } from "../domain/types";
+import { backupSchema, settingsSchema } from "../domain/validations";
+import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
+import { useWorkspace } from "../hooks/useWorkspace";
+import { services } from "../services/container";
 export default function ParametrosPage() {
   const { data } = useCatalogData(),
     refresh = useRefresh(),
@@ -50,7 +52,9 @@ export default function ParametrosPage() {
               await cache.invalidateQueries({ queryKey: ["public-catalog"] });
             })
           }
+          title="Guardar parámetros"
         >
+          <Save size={18} aria-hidden="true" />
           Guardar parámetros
         </button>
       </div>
@@ -94,8 +98,8 @@ export default function ParametrosPage() {
             }
           />
           {s.businessLogoUrl && (
-            <button
-              className="text-button"
+            <IconAction
+              label="Quitar logo"
               onClick={() =>
                 setS({
                   ...s,
@@ -104,8 +108,8 @@ export default function ParametrosPage() {
                 })
               }
             >
-              Quitar logo
-            </button>
+              <Trash2 size={18} />
+            </IconAction>
           )}
           <Field label="Notas por defecto de la cotización">
             <textarea

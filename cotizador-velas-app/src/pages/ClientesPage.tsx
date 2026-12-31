@@ -1,12 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { IconAction } from "../components/common/IconAction";
+import { Field, Modal, Table, useAction } from "../components/common/UI";
+import type { Client } from "../domain/types";
+import { clientSchema } from "../domain/validations";
 import { useClients } from "../hooks/useClients";
 import { services } from "../services/container";
-import { clientSchema } from "../domain/validations";
-import type { Client } from "../domain/types";
-import { Field, Modal, Table, useAction } from "../components/common/UI";
 export default function ClientesPage() {
   const { data: clients = [], error } = useClients(),
     [edit, setEdit] = useState<Client | null>(null),
@@ -21,7 +22,9 @@ export default function ClientesPage() {
           <h1>Tu directorio.</h1>
           <p>Guarda los datos que necesitas para tu próxima propuesta.</p>
         </div>
-        <button
+        <IconAction
+          label="Nuevo cliente"
+          className="primary"
           onClick={() =>
             setEdit({
               id: crypto.randomUUID(),
@@ -33,8 +36,7 @@ export default function ClientesPage() {
           }
         >
           <Plus size={18} />
-          Nuevo cliente
-        </button>
+        </IconAction>
       </div>
       {a.feedback}
       {error && <p role="alert">{error.message}</p>}
@@ -61,12 +63,12 @@ export default function ClientesPage() {
                 <td>{c.notes || "—"}</td>
                 <td>
                   <div className="actions">
-                    <button
-                      className="text-button"
+                    <IconAction
+                      label="Editar"
                       onClick={() => setEdit({ ...c })}
                     >
-                      Editar
-                    </button>
+                      <Pencil size={18} />
+                    </IconAction>
                     <Link
                       className="text-button"
                       to={"/cotizaciones?cliente=" + encodeURIComponent(c.id)}
@@ -91,7 +93,9 @@ export default function ClientesPage() {
                             });
                           });
                       }}
+                      title="Eliminar"
                     >
+                      <Trash2 size={18} aria-hidden="true" />
                       Eliminar
                     </button>
                   </div>
@@ -160,7 +164,9 @@ function ClientEditor({
           </Field>
         ))}
         {a.feedback}
-        <button disabled={a.busy}>Guardar cliente</button>
+        <button disabled={a.busy} title="Guardar cliente">
+          <Save size={18} aria-hidden="true" /> Guardar cliente
+        </button>
       </form>
     </Modal>
   );

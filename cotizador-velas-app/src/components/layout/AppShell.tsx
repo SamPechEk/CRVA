@@ -1,24 +1,24 @@
-import { useState, useEffect } from "react";
-import { NavLink, Outlet } from "react-router-dom";
 import {
-  Flame,
+  BookOpen,
   Calculator,
-  Shapes,
-  Package,
   ChartNoAxesCombined,
   ChartPie,
+  Flame,
   History,
-  Users,
-  Settings,
-  Menu,
-  X,
   LogOut,
-  WifiOff,
-  BookOpen,
+  Menu,
+  Package,
+  Settings,
+  Shapes,
   ShoppingBag,
+  Users,
+  WifiOff,
+  X,
 } from "lucide-react";
-import { services } from "../../services/container";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet } from "react-router-dom";
 import { appNavigation } from "../../config/navigation";
+import { services } from "../../services/container";
 import { ThemeToggle } from "../../theme/ThemeToggle";
 import { DeveloperCredit } from "./DeveloperCredit";
 const icons = {
@@ -58,6 +58,7 @@ export function AppShell() {
           aria-label={open ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
+          title={open ? "Cerrar menú" : "Abrir menú"}
         >
           {open ? <X /> : <Menu />}
         </button>

@@ -1,30 +1,31 @@
-import { useState } from "react";
 import { Plus } from "lucide-react";
-import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
+import { useState } from "react";
+import { Bars } from "../components/charts/Charts";
+import { IconAction } from "../components/common/IconAction";
 import {
-  D,
-  sum,
-  money,
-  pct,
-  calculateModel,
-  pricing,
-  breakEven,
-  mixture,
-  effectiveTiers,
-  discount,
-  controlled,
-} from "../domain/formulas";
-import { validateTiers, validateMix } from "../domain/validations";
-import { services } from "../services/container";
-import {
-  Field,
-  NumberInput,
-  Kpi,
-  Table,
   Alert,
+  Field,
+  Kpi,
+  NumberInput,
+  Table,
   useAction,
 } from "../components/common/UI";
-import { Bars } from "../components/charts/Charts";
+import {
+  breakEven,
+  calculateModel,
+  controlled,
+  D,
+  discount,
+  effectiveTiers,
+  mixture,
+  money,
+  pct,
+  pricing,
+  sum,
+} from "../domain/formulas";
+import { validateMix, validateTiers } from "../domain/validations";
+import { useCatalogData, useRefresh } from "../hooks/useCatalogData";
+import { services } from "../services/container";
 export default function MayoreoPePage() {
   const { data } = useCatalogData(),
     refresh = useRefresh(),
@@ -211,8 +212,8 @@ export default function MayoreoPePage() {
             </tr>
           ))}
         </Table>
-        <button
-          className="text-button"
+        <IconAction
+          label="Agregar nivel"
           onClick={() => {
             const last = [...tiers]
               .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -235,9 +236,8 @@ export default function MayoreoPePage() {
             ]);
           }}
         >
-          <Plus size={16} />
-          Agregar nivel
-        </button>
+          <Plus size={18} />
+        </IconAction>
       </section>
       {!tierError && (
         <section className="panel">
@@ -293,8 +293,8 @@ export default function MayoreoPePage() {
               />
             </Field>
           ))}
-          <button
-            className="text-button"
+          <IconAction
+            label="Agregar gasto"
             onClick={() => {
               const name = prompt("Nombre del gasto fijo");
               if (name)
@@ -304,8 +304,8 @@ export default function MayoreoPePage() {
                 ]);
             }}
           >
-            Agregar gasto
-          </button>
+            <Plus size={18} />
+          </IconAction>
           <div className="editor-total">
             Total mensual <b>{money(total)}</b>
           </div>

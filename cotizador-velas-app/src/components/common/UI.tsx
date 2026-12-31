@@ -1,11 +1,11 @@
+import { Flame, Upload, X } from "lucide-react";
 import {
   useEffect,
   useRef,
   useState,
-  type ReactNode,
   type InputHTMLAttributes,
+  type ReactNode,
 } from "react";
-import { X, Upload, Flame } from "lucide-react";
 import { services } from "../../services/container";
 export function Field({
   label,
@@ -88,7 +88,12 @@ export function Modal({
     <dialog ref={ref} onCancel={onClose}>
       <div className="modal-head">
         <h2>{title}</h2>
-        <button className="icon-button" onClick={onClose} aria-label="Cerrar">
+        <button
+          className="icon-button"
+          onClick={onClose}
+          aria-label="Cerrar"
+          title="Cerrar"
+        >
           <X size={20} />
         </button>
       </div>
@@ -146,9 +151,12 @@ export function ImageUploader({
       ) : (
         <Flame size={42} />
       )}
-      <label className="button secondary">
+      <label
+        className="button secondary icon-button icon-action icon-upload"
+        title={busy ? "Subiendo imagen" : "Subir imagen"}
+      >
         <Upload size={16} />
-        {busy ? "Subiendo…" : "Subir imagen"}
+        <span className="sr-only">{busy ? "Subiendo…" : "Subir imagen"}</span>
         <input
           className="sr-only"
           type="file"

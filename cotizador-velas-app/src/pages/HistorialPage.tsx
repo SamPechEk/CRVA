@@ -1,20 +1,29 @@
-import { useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { ShoppingBag } from "lucide-react";
+import { Download } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useQuotes } from "../hooks/useQuotes";
-import { useClients } from "../hooks/useClients";
+import {
+  ArrowDown,
+  ClipboardList,
+  Copy,
+  FileSearch,
+  Filter,
+  ListX,
+  ShoppingBag,
+} from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ClientPreview } from "../components/common/ClientPreviewModal";
+import { IconAction } from "../components/common/IconAction";
+import { Alert, Field, Modal, Table, useAction } from "../components/common/UI";
+import { money, pct, sum } from "../domain/formulas";
 import { statuses, type Quote } from "../domain/types";
-import { money, pct } from "../domain/formulas";
+import { useCatalogData } from "../hooks/useCatalogData";
+import { useClients } from "../hooks/useClients";
+import { useQuotes } from "../hooks/useQuotes";
 import { services } from "../services/container";
 import { duplicateQuote } from "../services/quoteService";
-import { Field, Table, Modal, Alert, useAction } from "../components/common/UI";
-import { ClientPreview } from "../components/common/ClientPreviewModal";
-import { useCatalogData } from "../hooks/useCatalogData";
-import { sum } from "../domain/formulas";
 import {
-  quoteShoppingSource,
   prepareShoppingTransfer,
+  quoteShoppingSource,
 } from "../services/shoppingService";
 export default function HistorialPage() {
   const navigate = useNavigate(),
@@ -94,7 +103,9 @@ export default function HistorialPage() {
               ))}
             </select>
           </Field>
-          <button>Filtrar</button>
+          <IconAction type="submit" label="Filtrar">
+            <Filter size={18} />
+          </IconAction>
         </form>
         {a.feedback}
         {q.error && <Alert error>{q.error.message}</Alert>}
@@ -194,16 +205,18 @@ export default function HistorialPage() {
                     <ShoppingBag size={16} />
                     Ver insumos por comprar
                   </button>
-                  <button
-                    className="text-button"
+                  <IconAction
+                    label="Inspeccionar"
                     onClick={() => setSelected(item)}
                   >
-                    Inspeccionar
-                  </button>
+                    <ClipboardList size={18} />
+                  </IconAction>
                   <button
                     className="text-button"
                     onClick={() => setClientView(item)}
+                    title="Vista cliente"
                   >
+                    <FileSearch size={18} aria-hidden="true" />
                     Vista cliente
                   </button>
                   <button
@@ -218,11 +231,13 @@ export default function HistorialPage() {
                         "PDF descargado",
                       )
                     }
+                    title="Descargar PDF"
                   >
+                    <Download size={18} aria-hidden="true" />
                     PDF
                   </button>
-                  <button
-                    className="text-button"
+                  <IconAction
+                    label="Duplicar"
                     disabled={a.busy}
                     onClick={() =>
                       a.run(async () => {
@@ -232,8 +247,8 @@ export default function HistorialPage() {
                       }, "Copia guardada con nuevo folio")
                     }
                   >
-                    Duplicar
-                  </button>
+                    <Copy size={18} />
+                  </IconAction>
                 </div>
               </td>
             </tr>
@@ -254,7 +269,9 @@ export default function HistorialPage() {
             className="secondary"
             disabled={q.isFetchingNextPage}
             onClick={() => q.fetchNextPage()}
+            title="Cargar siguientes 25"
           >
+            <ArrowDown size={18} aria-hidden="true" />
             Cargar siguientes 25
           </button>
         )}
@@ -281,7 +298,12 @@ export default function HistorialPage() {
               <ShoppingBag size={17} />
               Calcular insumos a comprar
             </button>
-            <button className="secondary" onClick={() => setSelection({})}>
+            <button
+              className="secondary"
+              onClick={() => setSelection({})}
+              title="Limpiar selección"
+            >
+              <ListX size={18} aria-hidden="true" />
               Limpiar selección
             </button>
           </div>

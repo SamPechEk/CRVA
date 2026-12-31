@@ -1,8 +1,9 @@
+import { ArrowDown } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useQuotes } from "../../hooks/useQuotes";
-import { Field, Modal, Alert } from "../common/UI";
-import type { Quote } from "../../domain/types";
 import { sum } from "../../domain/formulas";
+import type { Quote } from "../../domain/types";
+import { useQuotes } from "../../hooks/useQuotes";
+import { Alert, Field, Modal } from "../common/UI";
 export function QuoteImportModal({
   existingIds,
   onImport,
@@ -134,7 +135,9 @@ export function QuoteImportModal({
           className="secondary"
           disabled={q.isFetchingNextPage}
           onClick={() => q.fetchNextPage()}
+          title="Cargar siguientes 25"
         >
+          <ArrowDown size={18} aria-hidden="true" />
           Cargar siguientes 25
         </button>
       )}
