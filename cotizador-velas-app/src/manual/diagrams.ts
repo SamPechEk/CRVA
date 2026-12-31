@@ -99,7 +99,7 @@ export const manualDiagrams: ManualDiagram[] = [
     id: "precio",
     title: "Diagrama 3 — Cómo se construye el precio",
     description:
-      "Se suman materiales, empaque y costos indirectos; se aplica el margen sobre el precio de venta y después el IVA.",
+      "Se suman materiales, empaque y costos indirectos; se aplica el margen, se obtiene el precio final sin IVA y sólo después se suma la tasa elegida.",
     nodes: [
       {
         id: "directos",
@@ -123,18 +123,26 @@ export const manualDiagrams: ManualDiagram[] = [
       },
       {
         id: "precio",
-        title: "Precio sin IVA",
+        title: "Precio calculado sin IVA",
         lines: ["Costo ÷ (1 − Margen)"],
+      },
+      {
+        id: "venta",
+        title: "Precio final sin IVA",
+        lines: ["Redondeo hacia arriba o personalizado"],
       },
       {
         id: "impuesto",
         title: "+ IVA",
-        lines: ["Precio sin IVA × tasa de IVA"],
+        lines: [
+          "Precio final sin IVA × tasa elegida",
+          "Con 0% no se suma nada",
+        ],
       },
       {
         id: "final",
-        title: "Precio calculado",
-        lines: ["Precio sin IVA + IVA", "Venta: redondeo o personalizado"],
+        title: "Total a pagar por vela",
+        lines: ["Precio final sin IVA + IVA"],
       },
     ],
     edges: [
@@ -142,7 +150,8 @@ export const manualDiagrams: ManualDiagram[] = [
       ["empaque", "costo"],
       ["indirectos", "costo"],
       ["costo", "precio"],
-      ["precio", "impuesto"],
+      ["precio", "venta"],
+      ["venta", "impuesto"],
       ["impuesto", "final"],
     ],
     comparison: `VEL-01: ${money(first.cost)} de costo con margen del 30% da ${money(first.price)} sin IVA. Costo × 1.30 da ${money(first.cost.times("1.3"))}: es recargo del 30%, no margen del 30%. El motor usa precisión completa y redondea al mostrar.`,

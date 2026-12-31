@@ -179,6 +179,7 @@ it("recalcula el automático al editar receta, conserva el personalizado y permi
 
 it("Parámetros cambia sólo automáticos, conserva personalizados y snapshots; un insumo recalcula ambos valores automáticos", async () => {
   const r = services.repos!;
+  await r.settings.save({ ...seed.settings!, defaultIvaPct: "0.16" });
   await r.models.save({
     ...seed.models[1],
     priceIsCustom: true,
@@ -235,7 +236,7 @@ it("Parámetros cambia sólo automáticos, conserva personalizados y snapshots; 
   );
   await waitFor(() =>
     expect(
-      within(cards()[0] as HTMLElement).getByText(money(expected.final)),
+      within(cards()[0] as HTMLElement).getByText(money(expected.price)),
     ).toBeDefined(),
   );
   fireEvent.click(

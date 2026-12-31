@@ -47,7 +47,7 @@ it("proyecta exclusivamente campos permitidos con precio final de menudeo del do
         s.materials,
         settings.defaultMarginPct,
         settings.defaultIvaPct,
-      ).final,
+      ).price,
     )
       .toDecimalPlaces(6)
       .toFixed(),

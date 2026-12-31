@@ -153,7 +153,7 @@ flowchart TD
 
 #### Diagrama 3 — Cómo se construye el precio
 
-Se suman materiales, empaque y costos indirectos; se aplica el margen sobre el precio de venta y después el IVA.
+Se suman materiales, empaque y costos indirectos; se aplica el margen, se obtiene el precio final sin IVA y sólo después se suma la tasa elegida.
 
 ```mermaid
 flowchart TD
@@ -161,14 +161,16 @@ flowchart TD
   empaque["Empaque · Tarjeta, caja, etiqueta o recipiente"]
   indirectos["Costos indirectos · Trabajo y energía por lote; merma"]
   costo["Costo por vela · Suma de los tres bloques"]
-  precio["Precio sin IVA · Costo ÷ (1 − Margen)"]
-  impuesto["+ IVA · Precio sin IVA × tasa de IVA"]
-  final["Precio calculado · Precio sin IVA + IVA · Venta: redondeo o personalizado"]
+  precio["Precio calculado sin IVA · Costo ÷ (1 − Margen)"]
+  venta["Precio final sin IVA · Redondeo hacia arriba o personalizado"]
+  impuesto["+ IVA · Precio final sin IVA × tasa elegida · Con 0% no se suma nada"]
+  final["Total a pagar por vela · Precio final sin IVA + IVA"]
   directos --> costo
   empaque --> costo
   indirectos --> costo
   costo --> precio
-  precio --> impuesto
+  precio --> venta
+  venta --> impuesto
   impuesto --> final
 ```
 
@@ -271,13 +273,13 @@ Subir imagen admite JPG/PNG/WebP hasta 5 MB desde la app. Cloudinary aloja el ar
 
 Catálogo junto al ojo indica la publicación: abierto significa visible y tachado significa oculto. Si cumple los requisitos, un toque alterna el estado y lo guarda. Si falta foto válida, presentación, precio positivo u otro requisito de las guardas actuales, el ojo sigue siendo operable: muestra la lista de faltantes sin publicar y ofrece el lápiz Editar receta. No hace falta leer advertencias permanentes en cada tarjeta; el checklist completo también está en Ver detalle. Si editas un modelo visible y lo dejas incompleto, se mantiene la guarda existente: completa los datos u ocúltalo antes de guardar.
 
-> **Precio calculado, final y personalizado.** Precio calculado es la referencia de la receta: costo ÷ (1 − margen), más IVA; conserva sus centavos y no se edita. Precio final es lo que vendes. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, después del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe con IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.
+> **Precio calculado, final y personalizado.** Precio calculado es la referencia de la receta sin IVA: costo ÷ (1 − margen); conserva sus centavos y no se edita. Precio final es tu precio de venta sin IVA. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, antes del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe sin IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.
 
-En el editor, Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.
+En el editor, Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen elegido y los personalizados mantienen su base sin IVA. El impuesto se suma encima de ambos: nunca se extrae del precio final. Los KPI muestran utilidad y margen efectivos sin IVA; la utilidad del desglose de receta es sólo la referencia calculada.
 
 > **Publicar para clientes.** Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Desde la tarjeta usa Catálogo; en el editor también puedes activar Visible en catálogo público y guardar. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.
 
-El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta: personalizado o automático con el margen, IVA y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.
+El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta sin IVA: personalizado o automático con el margen y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o redondeo, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.
 
 El visitante sólo consulta la colección separada publicCatalog y no puede leer modelos ocultos, recetas, insumos, márgenes, clientes ni cotizaciones. La página permite buscar por nombre y ordenar por precio. Pedir por WhatsApp aparece sólo si configuraste un número válido en Parámetros; abre el mensaje preparado y la persona decide enviarlo. La descripción vacía se conserva vacía.
 
@@ -317,7 +319,7 @@ Diez VEL-01 y cinco VEL-02 suman 15 piezas. Al 30% de margen e IVA cero, subtota
 | --- | --- |
 | Costo por vela | Modelo inspeccionado: materiales + empaque + trabajo. Su código aparece cuando hay varios modelos. |
 | Utilidad por vela | Precio sin IVA menos costo del modelo inspeccionado. |
-| Precio sin IVA | Precio final de venta ÷ (1 + IVA) del modelo inspeccionado. |
+| Precio sin IVA | Precio final de venta del modelo inspeccionado: base sin IVA, automática o personalizada. |
 | IVA por vela | Precio sin IVA × tasa de IVA del modelo inspeccionado. |
 | Inversión del pedido | Suma de costo por vela × cantidad de todos los modelos. |
 | Utilidad del pedido | Suma de utilidad por vela × cantidad de todos los modelos. |
@@ -325,6 +327,8 @@ Diez VEL-01 y cinco VEL-02 suman 15 piezas. Al 30% de margen e IVA cero, subtota
 | IVA del pedido | Suma de IVA por vela × cantidad de todos los modelos. |
 | Recargo sobre costo | Utilidad del pedido ÷ inversión del pedido. Si el costo es cero muestra 0%. |
 | Insumos activos | Insumos únicos con cantidad positiva. Desembolso inicial suma cada precio de compra una sola vez, aunque se comparta entre modelos. |
+
+> **El IVA se suma sólo si lo seleccionas.** Subtotal = suma de precio final sin IVA × cantidad. IVA = subtotal × tasa seleccionada. Total = subtotal + IVA. Con 0% no se suma nada y el impuesto se muestra en $0.00. Por ejemplo, una base de $50.00 al 16% da $8.00 de IVA y $58.00 a pagar; al 0% son $50.00. Utilidad, margen efectivo y recargo usan el subtotal sin IVA: no bajan al seleccionar impuesto. Las cotizaciones ya guardadas conservan sus cifras capturadas.
 
 > **Confidencialidad de tu propuesta.** PDF y WhatsApp excluyen costos, recetas, margen y utilidad. Sí muestran nombres, presentaciones, notas y datos de cliente que capturaste: no escribas información interna en esos campos. PDF es una propuesta comercial, no una factura fiscal.
 

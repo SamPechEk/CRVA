@@ -26,7 +26,13 @@ const photo =
   "https://res.cloudinary.com/a7eswewo/image/upload/v1797789186/fanxrwuxcwq2wtd1ktw3.webp";
 it("resume foto, nombre y precio final; oculta cifras y administración hasta abrir detalle", () => {
   const catalog = structuredClone(seedV4);
+  catalog.settings!.defaultIvaPct = "0.16";
   catalog.models[0].imageUrl = photo;
+  catalog.models[1] = {
+    ...catalog.models[1],
+    priceIsCustom: true,
+    customFinalPrice: "50",
+  };
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -51,7 +57,7 @@ it("resume foto, nombre y precio final; oculta cifras y administración hasta ab
     expect(card.queryByText(/Descripción, orden y foto/)).toBeNull();
     expect(card.queryByText(money(c.calculatedPrice))).toBeNull();
     expect(card.queryByText(/Falta una fotografía/)).toBeNull();
-    expect(card.getByText(money(c.final))).toBeDefined();
+    expect(card.getByText(money(c.price))).toBeDefined();
     fireEvent.click(
       card.getByRole("button", { name: "Ver detalle de " + model.name }),
     );

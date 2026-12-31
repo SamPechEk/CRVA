@@ -27,7 +27,7 @@ it("lee modelos antiguos como automáticos a $5 sin tocar la fórmula calculada"
         s.materials,
         settings.defaultMarginPct,
         settings.defaultIvaPct,
-      ).final,
+      ).price,
     ),
   ).toBe(true);
   expect(a.priceIsCustom).toBe(false);
@@ -66,7 +66,7 @@ it("conserva el personalizado al cambiar receta, costos, margen y modo; volver a
     calculateSaleModel({ ...recipe, priceIsCustom: false }, s.materials, {
       ...s.settings!,
       finalPriceRounding: 10,
-    }).final.eq(roundFinalPrice(calculateModel(recipe, s.materials).final, 10)),
+    }).price.eq(roundFinalPrice(calculateModel(recipe, s.materials).price, 10)),
   ).toBe(true);
   for (const step of [1, 5, 10] as const) {
     expect(
@@ -101,7 +101,11 @@ it("advierte bajo costo sin impedir guardar o cotizar pérdidas y no altera snap
     "",
     "Menudeo",
   );
-  expect(quote.total).toBe("3");
+  expect([quote.subtotal, quote.iva, quote.total]).toEqual([
+    "3",
+    "0.48",
+    "3.48",
+  ]);
   expect(D(quote.profit).lt(0)).toBe(true);
   expect(quoteSchema.safeParse(quote).success).toBe(true);
   const frozen = JSON.stringify(quote);
@@ -135,7 +139,7 @@ it("usa Margen inicial como mínimo para advertir incluso si el personalizado cu
     ).belowMinimumMargin,
   ).toBe(false);
 });
-it("publica únicamente el precio de venta con IVA, sin precio calculado, costo, margen ni bandera", () => {
+it("publica únicamente el precio final sin IVA aunque el IVA inicial sea 16%", () => {
   const model = {
     ...s.models[0],
     imageUrl:
@@ -149,7 +153,7 @@ it("publica únicamente el precio de venta con IVA, sin precio calculado, costo,
     settings,
     new Date().toISOString(),
   );
-  expect(automatic.retailPrice).toBe("40");
+  expect(automatic.retailPrice).toBe("35");
   const custom = projectPublicModel(
     { ...model, priceIsCustom: true, customFinalPrice: "25" },
     s.materials,
@@ -167,3 +171,91 @@ it("publica únicamente el precio de venta con IVA, sin precio calculado, costo,
   ])
     expect(custom).not.toHaveProperty(key);
 });
+
+it.each([
+  ["0", "0", "50"],
+  ["0.08", "4", "54"],
+  ["0.16", "8", "58"],
+])(
+  "suma IVA %s encima del personalizado de $50 sin reducir rentabilidad",
+  (iva, tax, total) => {
+    const model = {
+      ...s.models[0],
+      priceIsCustom: true,
+      customFinalPrice: "50",
+    };
+    const base = calculateSaleModel(
+      model,
+      s.materials,
+      s.settings!,
+      "0.3",
+      "0",
+    );
+    const sale = calculateSaleModel(
+      model,
+      s.materials,
+      s.settings!,
+      "0.3",
+      iva,
+      2,
+    );
+    expect(sale.price.toString()).toBe("50");
+    expect(sale.tax.toString()).toBe(tax);
+    expect(sale.final.toString()).toBe(total);
+    expect(sale.subtotal.toString()).toBe("100");
+    expect(sale.iva.eq(D(tax).times(2))).toBe(true);
+    expect(sale.total.eq(D(total).times(2))).toBe(true);
+    for (const key of [
+      "cost",
+      "calculatedPrice",
+      "profit",
+      "actualMargin",
+      "markup",
+      "difference",
+    ] as const)
+      expect(sale[key].eq(base[key])).toBe(true);
+    expect(sale.belowCost).toBe(base.belowCost);
+    expect(sale.belowMinimumMargin).toBe(base.belowMinimumMargin);
+  },
+);
+
+it.each([1, 5, 10] as const)(
+  "redondea antes del IVA a $%s y conserva la base automática al cambiar de tasa",
+  (step) => {
+    const settings = {
+      ...s.settings!,
+      finalPriceRounding: step,
+      defaultIvaPct: "0.16",
+    };
+    const base = calculateSaleModel(
+      s.models[0],
+      s.materials,
+      settings,
+      "0.3",
+      "0",
+    );
+    for (const iva of ["0.08", "0.16"]) {
+      const sale = calculateSaleModel(
+        s.models[0],
+        s.materials,
+        settings,
+        "0.3",
+        iva,
+      );
+      expect(sale.price.eq(roundFinalPrice(base.calculatedPrice, step))).toBe(
+        true,
+      );
+      expect(sale.price.eq(base.price)).toBe(true);
+      expect(sale.tax.eq(base.price.times(iva))).toBe(true);
+      expect(sale.final.eq(base.price.plus(sale.tax))).toBe(true);
+      for (const key of [
+        "profit",
+        "actualMargin",
+        "markup",
+        "calculatedPrice",
+        "difference",
+      ] as const)
+        expect(sale[key].eq(base[key])).toBe(true);
+    }
+  },
+);

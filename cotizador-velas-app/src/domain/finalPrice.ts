@@ -15,7 +15,7 @@ export function roundFinalPrice(
   return price.div(multiple).ceil().times(multiple);
 }
 
-/** Adds the selling layer. Recipe cost and gross-margin calculations remain untouched. */
+/** Selling price is tax-exclusive; `final` is the unit total after the selected IVA. */
 export function calculateSaleModel(
   model: CandleModel,
   materials: Material[],
@@ -36,26 +36,26 @@ export function calculateSaleModel(
     throw Error(
       "Captura un precio final personalizado válido, con hasta dos decimales",
     );
-  const final = custom
+  const price = custom
     ? D(model.customFinalPrice!)
     : roundFinalPrice(
-        calculated.final,
+        calculated.price,
         settings.finalPriceRounding ?? defaultFinalPriceRounding,
       );
-  const price = final.div(D(1).plus(iva));
   const profit = price.minus(calculated.cost);
-  const tax = final.minus(price);
+  const tax = price.times(iva);
+  const final = price.plus(tax);
   const actualMargin = price.gt(0) ? profit.div(price) : D(0);
   return {
     ...calculated,
-    calculatedPrice: calculated.final,
+    calculatedPrice: calculated.price,
     priceIsCustom: custom,
     final,
     price,
     profit,
     tax,
     actualMargin,
-    difference: final.minus(calculated.final),
+    difference: price.minus(calculated.price),
     belowCost: price.lt(calculated.cost),
     belowMinimumMargin: actualMargin.lt(settings.defaultMarginPct),
     markup: calculated.cost.gt(0) ? profit.div(calculated.cost) : D(0),

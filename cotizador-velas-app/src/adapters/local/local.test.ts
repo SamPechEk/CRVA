@@ -69,3 +69,47 @@ it("restaurar no permite alterar un snapshot existente", async () => {
   await expect(r.backup.restore(b)).rejects.toThrow("inmutable");
   expect((await r.quotes.page()).items[0].total).toBe(q.total);
 });
+
+it("guarda el nuevo IVA encima de $50 y conserva intacta una cotización anterior con desglose hacia adentro", async () => {
+  const r = localRepositories();
+  await r.backup.seed();
+  const model = {
+    ...seedV4.models[0],
+    priceIsCustom: true,
+    customFinalPrice: "50",
+  };
+  const draft = () =>
+    draftQuote(
+      model,
+      seedV4.materials,
+      seedV4.settings!,
+      1,
+      ".3",
+      "0.16",
+      null,
+      "",
+      "",
+      "Menudeo",
+    );
+  const legacy = draft();
+  legacy.items[0].unitPrice = "43.103448";
+  legacy.items[0].subtotal = "43.1";
+  legacy.subtotal = "43.1";
+  legacy.iva = "6.9";
+  legacy.total = "50";
+  legacy.profit = "20.55";
+  const old = await r.quotes.create(legacy);
+  const frozen = structuredClone(old);
+  const current = await r.quotes.create(draft());
+  expect([
+    current.items[0].unitPrice,
+    current.subtotal,
+    current.iva,
+    current.total,
+  ]).toEqual(["50", "50", "8", "58"]);
+  await r.materials.save({ ...seedV4.materials[2], totalPrice: "198" });
+  await r.settings.save({ ...seedV4.settings!, defaultIvaPct: "0.08" });
+  const rows = (await r.quotes.page()).items;
+  expect(rows.find((q) => q.id === old.id)).toEqual(frozen);
+  expect(rows.find((q) => q.id === current.id)).toEqual(current);
+});

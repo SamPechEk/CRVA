@@ -81,7 +81,7 @@ export function CompactModelCard({
           </div>
         </header>
         <div className="compact-model-price">
-          <strong>{money(price.final)}</strong>
+          <strong>{money(price.price)}</strong>
           {price.priceIsCustom && (
             <span className="compact-model-custom">Personalizado</span>
           )}

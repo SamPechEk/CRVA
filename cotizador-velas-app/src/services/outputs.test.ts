@@ -40,7 +40,7 @@ it("xlsx válido con seis hojas y fórmulas vivas", async () => {
     (loaded.worksheets[1].getCell("P2").value as { formula: string }).formula,
   ).toBe("D11");
 });
-it("el libro conserva el calculado y añade venta automática o personalizada sin duplicar IVA", async () => {
+it("el libro redondea la base sin IVA y suma el impuesto encima en sus desgloses", async () => {
   const data = structuredClone(s);
   data.settings!.finalPriceRounding = 10;
   data.models[0] = {
@@ -57,13 +57,42 @@ it("el libro conserva el calculado y añade venta automática o personalizada si
     "I2*(1+'Parámetros'!B3)",
   );
   expect((cat.getCell("M2").value as { formula: string }).formula).toContain(
-    "IF(ISNUMBER(N2),N2,ROUNDUP(",
+    "IF(ISNUMBER(N2),N2,ROUNDUP(I2/",
   );
   const totalRow = data.materials.filter((m) => m.isActive).length + 3;
   expect(
     (quote.getCell("L" + totalRow).value as { formula: string }).formula,
   ).toContain("ISNUMBER(INDEX(");
   expect(
+    (quote.getCell("L" + totalRow).value as { formula: string }).formula,
+  ).toContain(`ROUNDUP(H${totalRow}/(1-D1)/`);
+  const formula = (row: number) =>
+    (quote.getCell("H" + row).value as { formula: string }).formula;
+  expect(formula(totalRow + 2)).toBe(`L${totalRow}*H1`);
+  expect(formula(totalRow + 3)).toBe(`H${totalRow + 2}*F1`);
+  expect(
     (quote.getCell("H" + (totalRow + 4)).value as { formula: string }).formula,
-  ).toBe(`L${totalRow}*H1`);
+  ).toBe(`H${totalRow + 2}+H${totalRow + 3}`);
+  expect(
+    (quote.getCell("I" + totalRow).value as { formula: string }).formula,
+  ).toBe(`L${totalRow}-H${totalRow}`);
+  expect(formula(totalRow + 6)).toBe(`L${totalRow}`);
+  expect(formula(totalRow + 7)).toBe(`L${totalRow}*F1`);
+  expect(formula(totalRow + 8)).toBe(`L${totalRow}*(1+F1)`);
+  const wholesale = book.worksheets[2];
+  let checked = 0;
+  wholesale.eachRow((row) => {
+    const value = row.getCell(4).value;
+    if (
+      value &&
+      typeof value === "object" &&
+      "formula" in value &&
+      typeof value.formula === "string" &&
+      value.formula.includes("'Parámetros'!B3")
+    ) {
+      expect(value.formula).toBe(`C${row.number}*(1+'Parámetros'!B3)`);
+      checked++;
+    }
+  });
+  expect(checked).toBe(data.models.length * data.pricingTiers.length);
 });

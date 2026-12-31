@@ -53,7 +53,7 @@ it("sincroniza foto, texto y orden; recalcula al actualizar y elimina al ocultar
   data = await localPublicCatalogReader.load();
   expect(data.items[0].retailPrice).toBe(
     calculateSaleModel(model, await r.materials.list(), s.settings!)
-      .final.toDecimalPlaces(6)
+      .price.toDecimalPlaces(6)
       .toFixed(),
   );
   expect(data.items[0].retailPrice).not.toBe(previous);

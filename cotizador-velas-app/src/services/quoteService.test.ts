@@ -12,13 +12,13 @@ import {
 import { quoteSchema } from "../domain/validations";
 import { commercialQuote } from "./commercial";
 import { whatsappText } from "./whatsappService";
-const create = (items: OrderItem[]) =>
+const create = (items: OrderItem[], iva = "0.16") =>
   draftOrderQuote(
     items,
     s.materials,
     s.settings!,
     ".3",
-    "0.16",
+    iva,
     null,
     "Pedido mixto",
     "",
@@ -39,7 +39,7 @@ it("genera un PDF con los dos modelos y el total del pedido", async () => {
   const pdf = (await generatePdf(q)).output();
   expect(pdf).toContain("Modelo A");
   expect(pdf).toContain("Modelo B");
-  expect(pdf).toContain("185.00");
+  expect(pdf).toContain("185.60");
   expect(pdf).not.toContain("Parafina");
 });
 it("conserva la precisión del dominio al sumar modelos, IVA y costos", () => {
@@ -48,15 +48,15 @@ it("conserva la precisión del dominio al sumar modelos, IVA y costos", () => {
     { model: s.models[1], quantity: 3 },
   ]);
   expect(q.items.map((i) => [i.quantity, i.unitPrice, i.subtotal])).toEqual([
-    [2, "34.482759", "68.97"],
-    [3, "30.172414", "90.52"],
+    [2, "35", "70"],
+    [3, "30", "90"],
   ]);
   expect([q.subtotal, q.iva, q.total, q.productionCost, q.profit]).toEqual([
-    "159.48",
-    "25.52",
-    "185",
+    "160",
+    "25.6",
+    "185.6",
     "106.27",
-    "53.22",
+    "53.73",
   ]);
   expect(new Set(q.costBreakdownSnapshot.map((l) => l.modelId))).toEqual(
     new Set([s.models[0].id, s.models[1].id]),
@@ -96,4 +96,47 @@ it("rechaza pedidos vacíos, modelos repetidos o inactivos y cantidades inválid
   ).toThrow();
   for (const quantity of [0, -1, 1.5, NaN, Infinity])
     expect(() => create([{ model: s.models[0], quantity }])).toThrow();
+});
+
+it("suma IVA sobre el subtotal mixto sin cambiar utilidad y conserva cifras en las salidas comerciales", async () => {
+  const order = [
+    { model: { ...s.models[0], imageUrl: null }, quantity: 2 },
+    {
+      model: {
+        ...s.models[1],
+        priceIsCustom: true,
+        customFinalPrice: "50",
+        imageUrl: null,
+      },
+      quantity: 3,
+    },
+  ];
+  const zero = create(order, "0"),
+    taxed = create(order);
+  expect(taxed.items.map((i) => [i.unitPrice, i.subtotal])).toEqual([
+    ["35", "70"],
+    ["50", "150"],
+  ]);
+  expect([taxed.subtotal, taxed.iva, taxed.total]).toEqual([
+    "220",
+    "35.2",
+    "255.2",
+  ]);
+  expect([zero.subtotal, zero.iva, zero.total]).toEqual(["220", "0", "220"]);
+  expect(taxed.profit).toBe(zero.profit);
+  expect(taxed.productionCost).toBe(zero.productionCost);
+  const commercial = commercialQuote(taxed);
+  expect([commercial.subtotal, commercial.tax, commercial.total]).toEqual([
+    "$220.00",
+    "$35.20",
+    "$255.20",
+  ]);
+  expect(commercial.items[1].unitPrice).toBe("$50.00");
+  const text = whatsappText(taxed);
+  for (const value of ["$220.00", "$35.20", "$255.20"])
+    expect(text).toContain(value);
+  taxed.businessSnapshot.logoUrl = null;
+  const pdf = (await generatePdf(taxed)).output();
+  for (const value of ["220.00", "35.20", "255.20"])
+    expect(pdf).toContain(value);
 });

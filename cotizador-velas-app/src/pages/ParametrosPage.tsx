@@ -138,9 +138,9 @@ export default function ParametrosPage() {
             </select>
           </Field>
           <p>
-            Se redondea hacia arriba después del IVA. Al guardar se recalculan
-            los automáticos; los personalizados se conservan. Actualiza el
-            catálogo público para republicar sus precios.
+            Se redondea hacia arriba antes del IVA. Al guardar se recalculan los
+            automáticos; los personalizados se conservan. Actualiza el catálogo
+            público para republicar sus precios.
           </p>
           <div className="fields two">
             <Field label="Margen inicial">

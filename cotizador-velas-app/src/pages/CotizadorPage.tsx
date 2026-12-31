@@ -507,9 +507,10 @@ export default function CotizadorPage() {
           )}
           {selectedModels.some((model) => model?.priceIsCustom) && (
             <Alert>
-              Los modelos con precio personalizado conservan su precio final con
-              IVA. El margen seleccionado se aplica a los automáticos; los KPI
-              muestran el margen efectivo de venta.
+              El precio final de cada modelo es sin IVA; el impuesto se suma
+              encima sólo si seleccionas una tasa mayor que 0%. El margen
+              seleccionado se aplica a los automáticos; los KPI muestran el
+              margen efectivo de venta.
             </Alert>
           )}
           <Field label="Notas para el cliente">

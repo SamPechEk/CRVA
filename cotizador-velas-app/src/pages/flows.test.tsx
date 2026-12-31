@@ -85,6 +85,68 @@ it("sugiere volumen sin cambiar el margen y guarda snapshot", async () => {
     /Parafina|Costo por vela|Utilidad por vela/,
   );
 });
+
+it("suma IVA encima de $50 y del pedido mixto sin disminuir los KPI de rentabilidad", async () => {
+  const catalog = structuredClone(seedV4);
+  catalog.models[0] = {
+    ...catalog.models[0],
+    priceIsCustom: true,
+    customFinalPrice: "50",
+  };
+  mount(<CotizadorPage />, catalog);
+  const indicators = screen.getByRole("group", {
+    name: "Indicadores de la cotización",
+  });
+  const kpi = (label: string) =>
+    within(indicators).getByText(label).closest("article")!.textContent;
+  expect(kpi("Precio sin IVA")).toContain("$50.00");
+  const unitProfit = kpi("Utilidad por vela");
+  fireEvent.change(screen.getByLabelText("IVA"), { target: { value: "0.16" } });
+  expect(kpi("Precio sin IVA")).toContain("$50.00");
+  expect(kpi("IVA por vela")).toContain("$8.00");
+  expect(kpi("Utilidad por vela")).toBe(unitProfit);
+  expect(
+    screen.getByRole("article", { name: "Resumen del pedido" }).textContent,
+  ).toContain("$58.00");
+  expect(screen.queryByText(/conservan su precio final con IVA/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Agregar modelo" }));
+  fireEvent.change(screen.getByLabelText("Cantidad del modelo 2"), {
+    target: { value: "3" },
+  });
+  expect(kpi("Precio sin IVA")).toContain("$30.00");
+  expect(kpi("IVA por vela")).toContain("$4.80");
+  expect(kpi("Subtotal del pedido")).toContain("$140.00");
+  expect(kpi("IVA del pedido")).toContain("$22.40");
+  expect(
+    screen.getByRole("article", { name: "Resumen del pedido" }).textContent,
+  ).toContain("$162.40");
+  const profit = kpi("Utilidad del pedido"),
+    markup = kpi("Recargo sobre costo"),
+    automaticProfit = kpi("Utilidad por vela");
+  fireEvent.change(screen.getByLabelText("IVA"), { target: { value: "0" } });
+  expect(kpi("IVA del pedido")).toContain("$0.00");
+  expect(
+    screen.getByRole("article", { name: "Resumen del pedido" }).textContent,
+  ).toContain("$140.00");
+  expect(kpi("Utilidad del pedido")).toBe(profit);
+  expect(kpi("Recargo sobre costo")).toBe(markup);
+  expect(kpi("Utilidad por vela")).toBe(automaticProfit);
+  fireEvent.change(screen.getByLabelText("IVA"), { target: { value: "0.16" } });
+  fireEvent.click(screen.getByRole("button", { name: "Guardar cotización" }));
+  await screen.findByText("Cotización guardada");
+  const saved = (await services.repos!.quotes.page()).items[0];
+  expect([saved.subtotal, saved.iva, saved.total]).toEqual([
+    "140",
+    "22.4",
+    "162.4",
+  ]);
+  expect(saved.items.map((item) => item.unitPrice)).toEqual(["50", "30"]);
+  fireEvent.click(screen.getByRole("button", { name: "Vista cliente" }));
+  const dialog = await screen.findByRole("dialog");
+  for (const amount of ["$50.00", "$140.00", "$22.40", "$162.40"])
+    expect(dialog.textContent).toContain(amount);
+  expect(dialog.textContent).not.toContain("$43.10");
+});
 it("cotiza varios modelos, sugiere tarifa por el total y conserva el pedido guardado", async () => {
   mount(<CotizadorPage />);
   fireEvent.change(screen.getByLabelText("Cantidad del modelo 1"), {

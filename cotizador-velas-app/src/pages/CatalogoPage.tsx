@@ -234,7 +234,7 @@ export default function CatalogoPage() {
                   <td key={i}>{money(v)}</td>
                 ))}
                 <td>{money(c.cost)}</td>
-                <td>{money(c.final)}</td>
+                <td>{money(c.price)}</td>
               </tr>
             );
           })}
@@ -277,7 +277,7 @@ export default function CatalogoPage() {
                               ? c.cost
                               : k === "final"
                                 ? calculateSaleModel(m, data!.materials, s)
-                                    .final
+                                    .price
                                 : c.categories[k as keyof typeof c.categories];
                           }),
                         ).div(models.length),
@@ -638,7 +638,7 @@ function ModelEditor({
             </div>
             <div className="fields two">
               <Field label="Precio calculado (solo lectura)">
-                <input readOnly value={money(c.final)} />
+                <input readOnly value={money(c.price)} />
               </Field>
               <Field label="Precio final (MXN)">
                 <NumberInput
@@ -648,7 +648,7 @@ function ModelEditor({
                   value={
                     m.priceIsCustom
                       ? (m.customFinalPrice ?? "")
-                      : (sale?.final.toString() ?? "")
+                      : (sale?.price.toString() ?? "")
                   }
                   onChange={(event) =>
                     setM({
@@ -723,5 +723,5 @@ function ModelEditor({
 }
 
 function priceComparison(sale: ReturnType<typeof calculateSaleModel>) {
-  return `Personalizado ${money(sale.final)} · Calculado ${money(sale.calculatedPrice)} (${sale.difference.gte(0) ? "+" : "-"}${money(sale.difference.abs())})`;
+  return `Personalizado ${money(sale.price)} · Calculado ${money(sale.calculatedPrice)} (${sale.difference.gte(0) ? "+" : "-"}${money(sale.difference.abs())})`;
 }

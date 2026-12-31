@@ -18,7 +18,7 @@ export function publicPublicationIssues(
   if (!model.imageUrl || !/^https?:\/\//i.test(model.imageUrl))
     issues.push("Falta una fotografía válida");
   try {
-    const value = calculateSaleModel(model, materials, settings).final;
+    const value = calculateSaleModel(model, materials, settings).price;
     if (!value.isFinite() || value.toDecimalPlaces(2).lte(0))
       issues.push("El precio de menudeo debe ser mayor que $0.00");
   } catch {
@@ -34,7 +34,7 @@ export function projectPublicModel(
 ) {
   const issues = publicPublicationIssues(model, materials, settings);
   if (issues.length) throw Error(`${model.name}: ${issues.join(". ")}`);
-  const price = calculateSaleModel(model, materials, settings).final;
+  const price = calculateSaleModel(model, materials, settings).price;
   return publicCatalogItemSchema.parse({
     modelId: model.id,
     code: model.code,

@@ -86,17 +86,17 @@ export const manualModules: ManualSection[] = [
       ),
       callout(
         "Precio calculado, final y personalizado",
-        "Precio calculado es la referencia de la receta: costo ÷ (1 − margen), más IVA; conserva sus centavos y no se edita. Precio final es lo que vendes. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, después del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe con IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.",
+        "Precio calculado es la referencia de la receta sin IVA: costo ÷ (1 − margen); conserva sus centavos y no se edita. Precio final es tu precio de venta sin IVA. Automático redondea hacia arriba al siguiente múltiplo de $1, $5 o $10, antes del IVA; un múltiplo exacto no sube. Por defecto se usa $5. Un calculado de $21.27 queda en $22, $25 o $30 respectivamente. Cambios en insumos, receta, lote o margen recalculan el automático. Escribir Precio final (MXN) activa Personalizado: ese importe sin IVA queda fijo aunque cambien esos datos o el redondeo. Volver al automático elimina la personalización. Guarda el modelo para conservar la elección.",
       ),
       p(
-        "En el editor, Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen e IVA elegidos; un personalizado mantiene el total con IVA y la app desglosa el impuesto sin cobrarlo otra vez. Los KPI muestran utilidad y margen efectivos; la utilidad del desglose de receta es sólo la referencia calculada.",
+        "En el editor, Personalizado $25.00 · Calculado $21.27 (+$3.73) compara el precio elegido con la referencia actual; el signo + indica que cobras más y el signo − que cobras menos. Es un ejemplo de lectura, no otro precio precargado. Si el precio sin IVA queda bajo costo o el margen efectivo queda por debajo del Margen inicial de Parámetros, usado como mínimo, aparece una advertencia antes de guardar. Puedes guardar de todos modos: revisa la rentabilidad. En el Cotizador los automáticos respetan el margen elegido y los personalizados mantienen su base sin IVA. El impuesto se suma encima de ambos: nunca se extrae del precio final. Los KPI muestran utilidad y margen efectivos sin IVA; la utilidad del desglose de receta es sólo la referencia calculada.",
       ),
       callout(
         "Publicar para clientes",
         "Ver catálogo público abre /catalogo sin inicio de sesión. En Datos y foto completa Descripción para clientes (opcional) y Orden en catálogo público. Desde la tarjeta usa Catálogo; en el editor también puedes activar Visible en catálogo público y guardar. La publicación exige fotografía, presentación y precio de menudeo mayor que $0.00; el panel indica qué falta. Los modelos nuevos y las copias empiezan ocultos.",
       ),
       p(
-        "El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta: personalizado o automático con el margen, IVA y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o IVA, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.",
+        "El catálogo muestra nombre, foto, presentación, descripción escrita por ti y precio final de venta sin IVA: personalizado o automático con el margen y redondeo iniciales. Usa el orden numérico; si coincide, se ordena por nombre. Ocultar o desactivar elimina su documento público. Después de cambiar insumos, margen o redondeo, pulsa Actualizar catálogo público: recalcula precios y retira modelos que ya no cumplan los requisitos. La fecha indica la última actualización publicada; la lista de resultados avisa de los omitidos.",
       ),
       p(
         "El visitante sólo consulta la colección separada publicCatalog y no puede leer modelos ocultos, recetas, insumos, márgenes, clientes ni cotizaciones. La página permite buscar por nombre y ordenar por precio. Pedir por WhatsApp aparece sólo si configuraste un número válido en Parámetros; abre el mensaje preparado y la persona decide enviarlo. La descripción vacía se conserva vacía.",
@@ -134,7 +134,7 @@ export const manualModules: ManualSection[] = [
           ],
           [
             "Precio sin IVA",
-            "Precio final de venta ÷ (1 + IVA) del modelo inspeccionado.",
+            "Precio final de venta del modelo inspeccionado: base sin IVA, automática o personalizada.",
           ],
           [
             "IVA por vela",
@@ -165,6 +165,10 @@ export const manualModules: ManualSection[] = [
             "Insumos únicos con cantidad positiva. Desembolso inicial suma cada precio de compra una sola vez, aunque se comparta entre modelos.",
           ],
         ],
+      ),
+      callout(
+        "El IVA se suma sólo si lo seleccionas",
+        "Subtotal = suma de precio final sin IVA × cantidad. IVA = subtotal × tasa seleccionada. Total = subtotal + IVA. Con 0% no se suma nada y el impuesto se muestra en $0.00. Por ejemplo, una base de $50.00 al 16% da $8.00 de IVA y $58.00 a pagar; al 0% son $50.00. Utilidad, margen efectivo y recargo usan el subtotal sin IVA: no bajan al seleccionar impuesto. Las cotizaciones ya guardadas conservan sus cifras capturadas.",
       ),
       callout(
         "Confidencialidad de tu propuesta",
